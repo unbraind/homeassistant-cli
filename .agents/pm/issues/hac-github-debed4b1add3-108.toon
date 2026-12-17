@@ -1,0 +1,49 @@
+id: hac-github-debed4b1add3-108
+title: Dependabot npm ecosystem rejects the Bun-only lockfile before updates
+description: "GH issue #108: https://github.com/unbraind/homeassistant-cli/issues/108 · author @unbraind · created 2026-10-24T03:40:52Z · updated 2026-10-24T03:40:52Z"
+type: Issue
+pm_format_version: 4
+status: open
+priority: 2
+tags[2]: "gh:unbraind/homeassistant-cli#108","github_author:unbraind"
+created_at: "2026-10-24T03:40:52Z"
+updated_at: "2026-12-17T14:58:45.930Z"
+author: pm-github
+deferred_fields[3]{field,reason}:
+  acceptance_criteria,Imported from GitHub issue #108. Required fields can be filled after triage.
+  deadline,Imported from GitHub issue #108. Required fields can be filled after triage.
+  estimated_minutes,Imported from GitHub issue #108. Required fields can be filled after triage.
+comments[3]{created_at,author,text}:
+  "2026-12-17T14:56:01.982Z",codex-agent,"Reproduced the configuration mismatch at master: Dependabot selects npm for the root and bun.lock is its only lockfile. The linked GitHub-hosted job log records misconfigured_tooling during file fetching. GitHub documents bun for the text lockfile with no required Bun-specific setting. Plan: change only the ecosystem and add a parsed YAML contract covering the root policy and Actions update entry."
+  "2026-12-17T14:58:34.862Z",codex-agent,"Revert proof: the unchanged regression test against the baseline YAML failed with expected bun and received npm. With the new YAML it passed 1/1 and verified the weekly schedule, major-version ignores, grouped updates, PR limit, and GitHub Actions entry. The hosted Dependabot job after merge verifies file fetching and either a coherent update or a successful no-update result."
+  "2026-12-17T14:58:39.564Z",codex-agent,"Local typecheck, lint, five targeted Vitest files (18 tests), history secret scan, and changelog verification passed. npm ci rejected this Bun-only repository because it lacks an npm lockfile, so dependencies were installed with bun install --frozen-lockfile and pm commands used the repository pin 2026.12.15. Required coverage and package-smoke checks run in hosted CI."
+files[2]{path,scope}:
+  .github/dependabot.yml,project
+  tests/dependabot-contract.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm test -- --maxWorkers=2 tests/dependabot-contract.test.ts,project,codex-agent,"2026-12-17T14:57:04.630Z",local_mutation,chore/dependabot-bun-homepage-1217
+test_runs[1]:
+  - run_id: test-local-mxronzk2-sc60ui
+    kind: test
+    status: passed
+    started_at: "2026-12-17T14:57:20.977Z"
+    finished_at: "2026-12-17T14:57:23.906Z"
+    recorded_at: "2026-12-17T14:57:23.906Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      npm test -- --maxWorkers=2 tests/dependabot-contract.test.ts,schema,schema,source,local_source_ref
+docs[1]{path,scope}:
+  docs/QUALITY_GATES.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-10-24T03:40:52Z"
+github_link_only: false
+github_number: 108
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-10-24T03:40:52Z"
+github_url: "https://github.com/unbraind/homeassistant-cli/issues/108"
+body: "## Hosted failure and exact static evidence\n\nAt default revision `e4c86d27f201e35da04e5dd276c820f0a1e25199`, the scheduled [24 October Dependabot job](https://github.com/unbraind/homeassistant-cli/actions/runs/40058676596/job/120767213816) fails during file fetching, before preparing dependency updates. The log classifies this as `misconfigured_tooling`: the repository has `bun.lock`, no package-lock/yarn/pnpm lockfile, and the selected npm updater cannot update that Bun lockfile. It explicitly recommends the Bun ecosystem.\n\nThe immutable [Dependabot configuration](https://github.com/unbraind/homeassistant-cli/blob/e4c86d27f201e35da04e5dd276c820f0a1e25199/.github/dependabot.yml#L1-L24) selects `package-ecosystem: npm` for `/`. The [root manifest](https://github.com/unbraind/homeassistant-cli/blob/e4c86d27f201e35da04e5dd276c820f0a1e25199/package.json) and committed [bun.lock](https://github.com/unbraind/homeassistant-cli/blob/e4c86d27f201e35da04e5dd276c820f0a1e25199/bun.lock) use the Bun-based reproducible workflow. Root tree inspection confirms no package-lock.json, yarn.lock or pnpm-lock.yaml.\n\nExpected: scheduled compatible dependency updates can be prepared against the repository's actual lockfile. Actual: the update worker aborts before doing so. This is an observed hosted automation failure plus static configuration evidence, not a locally reproduced product-runtime failure or evidence of exploitation.\n\n## Goal, impact and deduplication\n\nCanonical [hac-em8a](https://github.com/unbraind/homeassistant-cli/blob/e4c86d27f201e35da04e5dd276c820f0a1e25199/.agents/pm/issues/hac-em8a.toon) requires Dependabot to keep proposing updates compatible with the supported runtime/toolchain. That earlier record is closed and concerns prior frozen-install/Actions modernization, not this current updater rejection.\n\nThe mismatch blocks scheduled dependency maintenance, including the path that should help resolve the separate advisory backlog in #107. It is distinct from #107's affected dependency resolutions and #106's release-heading failure; fixing this configuration alone does not certify those blockers as resolved.\n\nChecked all 107 all-status issue/PR records and 94 immutable canonical PM records. No owner for this ecosystem mismatch was found. Existing #102's immutable head is unchanged, so it was not re-reviewed as a new code revision.\n\n## Acceptance / regression criteria\n\n- Select the supported updater ecosystem matching the committed Bun lockfile, retaining the existing narrow TypeScript/@types/node compatibility exclusions and intended grouping policy where supported.\n- Verify a subsequent exact-head scheduled updater run passes file fetching and prepares a coherent manifest/lockfile update, or successfully reports no available update. Do not disable update checks to turn the job green.\n- Validate any resulting update with frozen install and the existing build/test/audit gates, without suppressing #107's advisories or conflating #106's separate release gate.\n- Keep the GitHub Actions updater entry and supported-runtime constraints intact.\n\nLimits: no dependency install/change, workflow rerun, release, live Home Assistant call or production mutation was performed. This is not whole-repository certification."
