@@ -1,0 +1,40 @@
+id: hac-6vwo
+title: Restore dated changelog sections in scheduled Auto Release
+description: "Track GitHub issue 106. Auto Release rejects the generated candidate, preventing the merged proxy fix from reaching npm."
+type: Issue
+status: open
+priority: 1
+tags[3]: changelog,"gh:unbraind/homeassistant-cli#106",release
+created_at: "2026-12-17T12:33:53.085Z"
+updated_at: "2026-12-17T12:43:49.491Z"
+author: codex-agent
+acceptance_criteria: "Render the dated candidate section with hac-6p17, preserve all published sections byte-for-byte, and verify generator consumers and the no-change skip with non-publishing tests."
+severity: high
+component: release
+comments[4]{created_at,author,text}:
+  "2026-12-17T12:34:50.619Z",codex-agent,"Reproduced the scheduled failure on the base commit and the current renderer. The original options emitted 93 items and an undated candidate heading in 16,506 bytes, matching the failed run. Adding the date fallback changed only the heading and kept hac-6p17 and all published sections. The locked pm CLI also rejects the latest project extension during activation. Use one pinned standalone renderer for candidate generation and downstream checks, and keep the compatible managed extension for tracker validation. The pinned compatible GitHub importer lacks the single-issue flag, so this is a generated fallback item with the sync tag and GitHub URL."
+  "2026-12-17T12:40:04.025Z",codex-agent,"Revert proof: removing only --date-from-version made the real Auto Release preview fail the dated-heading check and made the same-day candidate test receive an undated heading. The no-change control stayed green. Restored the option and passed 14 targeted tests under both npm and Bun. The pinned pm linked test passed. The real-tag rehearsal applied version 2026.12.17 in an isolated clone, checked the prepared file, passed the packed npx/bunx smoke, and produced release notes containing hac-6p17. All 11 published sections match the v2026.8.10 changelog byte-for-byte, and the rehearsal kept its tag refs identical. The full coverage and release aggregates are delegated to CI."
+  "2026-12-17T12:40:06.183Z",codex-agent,"Local typecheck, lint, version parity, history secret scan, and changelog regeneration and strict check passed. The PM quality gate passed with 95 checked items and zero history drift in the isolated clone. Exact-head status will be monitored on the PR and at https://github.com/unbraind/homeassistant-cli/actions?query=branch%3Afix%2Frelease-section-1217."
+  "2026-12-17T12:43:49.491Z",codex-agent,"Exact-head CI at 0460979b81f168b173be27b8201a7af60df7ce97 passed changelog, package smoke, static contracts and commit audit. Both runtime suites and coverage passed 1492 tests and failed the two existing Bun TLS timeout assertions. The focused baseline test reproduced both failures on master. The frozen lockfile also failed dependency audit and Trivy, and the separate Commit Quality run stopped before any job. CI: https://github.com/unbraind/homeassistant-cli/actions/runs/50055146334. Security: https://github.com/unbraind/homeassistant-cli/actions/runs/50055146573. Commit Quality: https://github.com/unbraind/homeassistant-cli/actions/runs/50055146180. Track these separate blockers in hac-91fg and GitHub issue 112. PR 111 references issue 106 so that scheduled-release verification stays open."
+files[3]{path,scope}:
+  package.json,project
+  scripts/release/auto-release.mjs,project
+  tests/release-changelog.test.ts,project
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  npm test -- --maxWorkers=2 tests/release-changelog.test.ts tests/release-workflow-contract.test.ts tests/cli.test.ts,project,180,codex-agent,"2026-12-17T12:36:50.263Z",local_mutation,fix/release-section-1217
+test_runs[1]:
+  - run_id: test-local-mxrjoibq-z5sehz
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:37:21.389Z"
+    finished_at: "2026-12-17T12:37:50.150Z"
+    recorded_at: "2026-12-17T12:37:50.150Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      npm test -- --maxWorkers=2 tests/release-changelog.test.ts tests/release-workflow-contract.test.ts tests/cli.test.ts,schema,schema,source,local_source_ref
+docs[1]{path,scope}:
+  docs/RELEASING.md,project
+github_url: "https://github.com/unbraind/homeassistant-cli/issues/106"
+body: ""
