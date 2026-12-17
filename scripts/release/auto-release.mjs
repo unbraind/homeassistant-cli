@@ -73,23 +73,14 @@ function isReleaseRelevant(file) {
   return !file.startsWith(".agents/pm/");
 }
 
-function installLatestChangelog() {
-  run("bunx", ["@unbrained/pm-cli@latest", "install", "npm:pm-changelog", "--project"]);
-}
-
+/** Render the candidate through the same command that checks tagged releases. */
 function generateChangelog(output, version) {
-  run("bunx", [
-    "@unbrained/pm-cli@latest", "changelog", "generate",
-    "--output", output,
-    "--title", "Changelog",
-    "--mode", "replace",
-    "--release-version", version,
-    "--all-release-tags",
-    "--status", "closed",
-    "--item-url-base", "https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm",
-  ]);
-  const changelog = readFileSync(output, "utf8");
-  if (!changelog.includes(`## ${version} -`)) throw new Error(`Generated changelog has no ${version} release section.`);
+  run("npm", ["run", "--silent", "changelog:pm", "--", "--output", output, "--release-version", version]);
+  const date = version.split("-")[0].split(".").map((part) => part.padStart(2, "0")).join("-");
+  const heading = `## ${version} - ${date}`;
+  if (!readFileSync(output, "utf8").split(/\r?\n/).includes(heading)) {
+    throw new Error(`Generated changelog must contain the release heading "${heading}".`);
+  }
 }
 
 function gitIdentity(author) {
@@ -135,19 +126,17 @@ function main() {
   const temp = mkdtempSync(path.join(tmpdir(), "homeassistant-cli-release-"));
   const preview = path.join(temp, "CHANGELOG.md");
   try {
-    installLatestChangelog();
     generateChangelog(preview, version);
     if (!dryRun) {
       run(process.execPath, ["scripts/release/version.mjs", "apply", "--version", version]);
       writeFileSync(path.join(root, "CHANGELOG.md"), readFileSync(preview));
-      git(["add", "package.json", "src/cli.ts", "CHANGELOG.md", ".agents/pm/extensions"], false);
+      git(["add", "package.json", "src/cli.ts", "CHANGELOG.md"], false);
     }
     run("bun", ["run", "release:verify"]);
     run("bun", ["run", "release:dry-run"]);
     if (!dryRun) {
       const author = "github-actions[bot]";
       const identity = gitIdentity(author);
-      git(["add", "package.json", "src/cli.ts", "CHANGELOG.md", ".agents/pm/extensions"], false);
       git(["commit", "-m", `chore(release): v${version}`], false, identity);
       git(["tag", `v${version}`], false);
       if (push) pushRefs(`v${version}`, identity);
