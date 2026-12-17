@@ -3,16 +3,20 @@ title: Dependabot npm ecosystem rejects the Bun-only lockfile before updates
 description: "GH issue #108: https://github.com/unbraind/homeassistant-cli/issues/108 · author @unbraind · created 2026-10-24T03:40:52Z · updated 2026-10-24T03:40:52Z"
 type: Issue
 pm_format_version: 4
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/homeassistant-cli#108","github_author:unbraind"
 created_at: "2026-10-24T03:40:52Z"
-updated_at: "2026-12-17T14:58:45.930Z"
+updated_at: "2026-12-17T15:26:02.905Z"
+deadline: "2026-12-17T00:00:00.000Z"
+closed_at: "2026-12-17T15:25:49.436Z"
+completed_at: "2026-12-17T15:05:17.000Z"
 author: pm-github
-deferred_fields[3]{field,reason}:
-  acceptance_criteria,Imported from GitHub issue #108. Required fields can be filled after triage.
-  deadline,Imported from GitHub issue #108. Required fields can be filled after triage.
-  estimated_minutes,Imported from GitHub issue #108. Required fields can be filled after triage.
+estimated_minutes: 30
+acceptance_criteria: Dependabot version updates for the root package use an ecosystem that reads bun.lock; a test pins the setting
+resolution: Root Dependabot ecosystem changed from npm to bun (#115)
+expected_result: Dependabot version updates run against bun.lock without misconfigured_tooling
+actual_result: dependabot.yml uses package-ecosystem bun; contract test passes; issue #108 closed by #115
 comments[3]{created_at,author,text}:
   "2026-12-17T14:56:01.982Z",codex-agent,"Reproduced the configuration mismatch at master: Dependabot selects npm for the root and bun.lock is its only lockfile. The linked GitHub-hosted job log records misconfigured_tooling during file fetching. GitHub documents bun for the text lockfile with no required Bun-specific setting. Plan: change only the ecosystem and add a parsed YAML contract covering the root policy and Actions update entry."
   "2026-12-17T14:58:34.862Z",codex-agent,"Revert proof: the unchanged regression test against the baseline YAML failed with expected bun and received npm. With the new YAML it passed 1/1 and verified the weekly schedule, major-version ignores, grouped updates, PR limit, and GitHub Actions entry. The hosted Dependabot job after merge verifies file fetching and either a coherent update or a successful no-update result."
@@ -36,6 +40,7 @@ test_runs[1]:
       npm test -- --maxWorkers=2 tests/dependabot-contract.test.ts,schema,schema,source,local_source_ref
 docs[1]{path,scope}:
   docs/QUALITY_GATES.md,project
+close_reason: "Delivered by #115 \"fix: use Bun for Dependabot and update npm metadata\" (merged as 5463087): the root Dependabot entry now uses the bun ecosystem, which reads bun.lock; tests/dependabot-contract.test.ts parses dependabot.yml and failed against the old npm setting. 13 required checks passed at the PR head 4f2559d. The next hosted Dependabot bun job confirms the updater itself."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-10-24T03:40:52Z"

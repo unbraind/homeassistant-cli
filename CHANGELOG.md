@@ -4,6 +4,8 @@
 
 ### Fixed
 
+- Dependabot npm ecosystem rejects the Bun-only lockfile before updates ([hac-github-debed4b1add3-108](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-108.toon))
+- Point the npm homepage at the package's website and link the author ([hac-github-debed4b1add3-109](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-109.toon))
 - Restore baseline CI gates that block scheduled releases ([hac-github-debed4b1add3-112](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-112.toon))
 - Honor environment proxies and report registry failures ([hac-6p17](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-6p17.toon))
 
