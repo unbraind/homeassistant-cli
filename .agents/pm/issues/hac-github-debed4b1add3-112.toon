@@ -3,16 +3,20 @@ title: Restore baseline CI gates that block scheduled releases
 description: "GH issue #112: https://github.com/unbraind/homeassistant-cli/issues/112 · author @unbraind · created 2026-12-17T12:43:01Z · updated 2026-12-17T12:43:01Z"
 type: Issue
 pm_format_version: 4
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/homeassistant-cli#112","github_author:unbraind"
 created_at: "2026-12-17T12:43:01Z"
-updated_at: "2026-12-17T13:00:18.818Z"
+updated_at: "2026-12-17T14:04:34.707Z"
+deadline: "2026-12-17T00:00:00.000Z"
+closed_at: "2026-12-17T14:04:34.578Z"
+completed_at: "2026-12-17T14:04:34.578Z"
 author: pm-github
-deferred_fields[3]{field,reason}:
-  acceptance_criteria,Imported from GitHub issue #112. Required fields can be filled after triage.
-  deadline,Imported from GitHub issue #112. Required fields can be filled after triage.
-  estimated_minutes,Imported from GitHub issue #112. Required fields can be filled after triage.
+estimated_minutes: 60
+acceptance_criteria: "Every required check on master passes: quality (node), quality (bun) and coverage with the Bun 1.4.5 TLS proxy cases, Dependency audit and Trivy with no ignores or lowered thresholds, and the pr-title check."
+resolution: "Implemented and merged in #113 (dd9134c): the WebSocket opening-handshake timeout that Bun 1.4.4+ reports is normalised to the CLI's handshake-timeout error, dependencies were upgraded so Bun audit went from 47 findings to 0 and Trivy from 5 high to 0 without ignores, and the pr-title check moved from pull_request_target to pull_request."
+expected_result: Every required check passes on master.
+actual_result: All 13 required checks passed on the #113 head 4ee7492 and the PR merged as dd9134c.
 comments[3]{created_at,author,text}:
   "2026-12-17T12:54:47.774Z",codex-agent,"Reproduced on e4c86d2: the two Bun 1.4.5 WSS proxy cases failed with the opening-handshake timeout text and both Node cases passed. The full Bun audit returned 47 findings. Hosted Trivy returned five high findings. The locked pm CLI could not load the GitHub importer or the current changelog extension. Upgrading the CLI to pick up patched tar also restored the importer, which created this item."
   "2026-12-17T12:56:33.826Z",codex-agent,Bun 1.4.4 rewrote its ws shim and began honoring handshakeTimeout. The shim in 1.4.5 retains that implementation. Normalize the opening timeout at the shared handshake boundary and keep its cause. Reverting that code in an isolated baseline caused the timeout unit regression and both Bun TLS cases to fail. The two Node TLS cases passed. Reverting the workflow trigger failed the title contract test. GitHub blocks pull_request_target by default and the title job can run with read-only pull_request permissions.
@@ -111,6 +115,7 @@ test_runs[7]:
 docs[2]{path,scope,note}:
   docs/API.md,project,Documented CLI API surface
   README.md,project,Public CLI usage
+close_reason: "Delivered by #113 \"fix(ci): restore baseline WebSocket and security gates\" (merged as dd9134c). Checks successful at the PR head 4ee7492: CodeQL, CodeQL (JavaScript/TypeScript), CodeRabbit, Dependency audit, Trivy repository scan, changelog, codecov/patch, commit-audit, coverage, history-scan, package-smoke, pr-title, quality (bun), quality (node), static-contracts."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-17T12:43:01Z"

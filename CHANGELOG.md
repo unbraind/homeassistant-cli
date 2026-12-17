@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Restore baseline CI gates that block scheduled releases ([hac-github-debed4b1add3-112](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-112.toon))
 - Honor environment proxies and report registry failures ([hac-6p17](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-6p17.toon))
 
 ## 2026.8.10 - 2026-08-10
