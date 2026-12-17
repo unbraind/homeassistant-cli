@@ -3,16 +3,20 @@ title: Point the npm homepage at the package's website and link the author
 description: "GH issue #109: https://github.com/unbraind/homeassistant-cli/issues/109 · author @unbraind · created 2026-10-25T21:54:09Z · updated 2026-10-25T21:54:09Z"
 type: Issue
 pm_format_version: 4
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/homeassistant-cli#109","github_author:unbraind"
 created_at: "2026-10-25T21:54:09Z"
-updated_at: "2026-12-17T14:58:55.168Z"
+updated_at: "2026-12-17T15:26:06.346Z"
+deadline: "2026-12-17T00:00:00.000Z"
+closed_at: "2026-12-17T15:25:51.157Z"
+completed_at: "2026-12-17T15:05:17.000Z"
 author: pm-github
-deferred_fields[3]{field,reason}:
-  acceptance_criteria,Imported from GitHub issue #109. Required fields can be filled after triage.
-  deadline,Imported from GitHub issue #109. Required fields can be filled after triage.
-  estimated_minutes,Imported from GitHub issue #109. Required fields can be filled after triage.
+estimated_minutes: 20
+acceptance_criteria: "npm package metadata shows homepage https://unbrained.dev/projects/homeassistant-cli and author unbrained; a test pins both"
+resolution: package.json homepage and author updated (#115)
+expected_result: Published package metadata links the project page and names the author
+actual_result: package.json and npm pack metadata carry the new homepage and author; issue #109 closed by #115; registry shows it after the next release
 comments[3]{created_at,author,text}:
   "2026-12-17T14:56:04.579Z",codex-agent,"Reproduced the old homepage and empty author in the root manifest and public npm metadata. The GitHub website already points at the requested project page. Plan: update only homepage and author, assert both fields and the existing repository and bugs links, and verify the npm pack manifest."
   "2026-12-17T14:58:37.349Z",codex-agent,"Revert proof: in a disposable copy, the baseline package.json failed the homepage and author tests while source and issue tracker link assertions passed. The fixed manifest passed 3/3. npm pack --dry-run --json reported 555 entries and the same SHA-512 integrity as the real scratch tarball. Its package/package.json contained the requested homepage and author plus the existing repository and bugs links. npm registry metadata takes effect after a future release."
@@ -36,6 +40,7 @@ test_runs[1]:
       npm test -- --maxWorkers=2 tests/package-metadata.test.ts,schema,schema,source,local_source_ref
 docs[1]{path,scope}:
   docs/RELEASING.md,project
+close_reason: "Delivered by #115 \"fix: use Bun for Dependabot and update npm metadata\" (merged as 5463087): package.json homepage is https://unbrained.dev/projects/homeassistant-cli and author is unbrained (https://unbrained.dev/about); tests/package-metadata.test.ts failed against the old manifest. 13 required checks passed at the PR head 4f2559d. npm registry metadata updates with the next published release."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-10-25T21:54:09Z"
