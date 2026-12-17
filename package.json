@@ -6,7 +6,7 @@
     "type": "git",
     "url": "https://github.com/unbraind/homeassistant-cli"
   },
-  "homepage": "https://github.com/unbraind/homeassistant-cli#readme",
+  "homepage": "https://unbrained.dev/projects/homeassistant-cli",
   "bugs": {
     "url": "https://github.com/unbraind/homeassistant-cli/issues"
   },
@@ -66,7 +66,10 @@
     "llm",
     "agent"
   ],
-  "author": "",
+  "author": {
+    "name": "unbrained",
+    "url": "https://unbrained.dev/about"
+  },
   "license": "MIT",
   "dependencies": {
     "@toon-format/toon": "^4.1.1",

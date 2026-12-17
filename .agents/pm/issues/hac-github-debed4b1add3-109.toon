@@ -1,0 +1,49 @@
+id: hac-github-debed4b1add3-109
+title: Point the npm homepage at the package's website and link the author
+description: "GH issue #109: https://github.com/unbraind/homeassistant-cli/issues/109 · author @unbraind · created 2026-10-25T21:54:09Z · updated 2026-10-25T21:54:09Z"
+type: Issue
+pm_format_version: 4
+status: open
+priority: 2
+tags[2]: "gh:unbraind/homeassistant-cli#109","github_author:unbraind"
+created_at: "2026-10-25T21:54:09Z"
+updated_at: "2026-12-17T14:58:55.168Z"
+author: pm-github
+deferred_fields[3]{field,reason}:
+  acceptance_criteria,Imported from GitHub issue #109. Required fields can be filled after triage.
+  deadline,Imported from GitHub issue #109. Required fields can be filled after triage.
+  estimated_minutes,Imported from GitHub issue #109. Required fields can be filled after triage.
+comments[3]{created_at,author,text}:
+  "2026-12-17T14:56:04.579Z",codex-agent,"Reproduced the old homepage and empty author in the root manifest and public npm metadata. The GitHub website already points at the requested project page. Plan: update only homepage and author, assert both fields and the existing repository and bugs links, and verify the npm pack manifest."
+  "2026-12-17T14:58:37.349Z",codex-agent,"Revert proof: in a disposable copy, the baseline package.json failed the homepage and author tests while source and issue tracker link assertions passed. The fixed manifest passed 3/3. npm pack --dry-run --json reported 555 entries and the same SHA-512 integrity as the real scratch tarball. Its package/package.json contained the requested homepage and author plus the existing repository and bugs links. npm registry metadata takes effect after a future release."
+  "2026-12-17T14:58:48.770Z",codex-agent,"Local typecheck, lint, five targeted Vitest files (18 tests), history secret scan, and changelog verification passed. npm ci rejected this Bun-only repository because it lacks an npm lockfile, so dependencies were installed with bun install --frozen-lockfile and pm commands used the repository pin 2026.12.15. Required coverage and package-smoke checks run in hosted CI."
+files[2]{path,scope}:
+  package.json,project
+  tests/package-metadata.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm test -- --maxWorkers=2 tests/package-metadata.test.ts,project,codex-agent,"2026-12-17T14:57:17.343Z",local_mutation,chore/dependabot-bun-homepage-1217
+test_runs[1]:
+  - run_id: test-local-mxroo9bs-f0j4ii
+    kind: test
+    status: passed
+    started_at: "2026-12-17T14:57:28.559Z"
+    finished_at: "2026-12-17T14:57:36.568Z"
+    recorded_at: "2026-12-17T14:57:36.568Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      npm test -- --maxWorkers=2 tests/package-metadata.test.ts,schema,schema,source,local_source_ref
+docs[1]{path,scope}:
+  docs/RELEASING.md,project
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-10-25T21:54:09Z"
+github_link_only: false
+github_number: 109
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-10-25T21:54:09Z"
+github_url: "https://github.com/unbraind/homeassistant-cli/issues/109"
+body: "## Why\n\nOn npm, `@unbrained/homeassistant-cli` links **Homepage** to `https://github.com/unbraind/homeassistant-cli#readme`, the same place as the Repository link beside it. The package has its page on unbrained.dev (install, releases and source): https://unbrained.dev/projects/homeassistant-cli. Pointing npm there gives people a useful place to land and lets search engines tie the package to its website. The author field (`\"\"`) has no link to the person behind the work.\n\n## What to change\n\nIn `package.json`:\n\n```json\n\"homepage\": \"https://unbrained.dev/projects/homeassistant-cli\",\n\"author\": { \"name\": \"unbrained\", \"url\": \"https://unbrained.dev/about\" },\n```\n\n- Currently: `\"homepage\": \"https://github.com/unbraind/homeassistant-cli#readme\"`, `\"author\": \"\"`.\n- Keep `repository` and `bugs` as they are.\n- Set the repository's GitHub website (About → Website) to the same address (currently empty): `gh repo edit unbraind/homeassistant-cli --homepage https://unbrained.dev/projects/homeassistant-cli`.\n- npm takes the new fields with the next published version.\n\n## Acceptance\n\n- [ ] `npm view @unbrained/homeassistant-cli homepage` prints `https://unbrained.dev/projects/homeassistant-cli` after the next release.\n- [ ] `npm view @unbrained/homeassistant-cli author` includes the url `https://unbrained.dev/about`.\n- [ ] The GitHub repository's website is `https://unbrained.dev/projects/homeassistant-cli`.\n\n## Context\n\nChecked 2026-10-25 with `npm view` and the GitHub API. The same change has been filed in every published unbrained package's repository (pm-cli as unbraind/pm-cli#1594, its extensions, pm-web and the agent-ready clis), so they all link the same way: the product page as homepage, https://unbrained.dev/about as the author."
