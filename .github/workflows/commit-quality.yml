@@ -1,7 +1,7 @@
 name: Commit Quality
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
   workflow_dispatch:
 
@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   pr-title:
-    if: github.event_name == 'pull_request_target'
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:

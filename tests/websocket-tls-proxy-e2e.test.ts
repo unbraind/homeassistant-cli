@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
 import { WebSocketServer } from "ws";
+import { decode } from "@toon-format/toon";
 import { describe, expect, it, vi } from "vitest";
 
 import { canRunOpenSslTests } from "./helpers/tls-prerequisites.js";
@@ -69,11 +70,11 @@ describe.skipIf(!hasOpenSsl)("verified TLS through WebSocket environment proxies
       proxy.listen(0, "127.0.0.1");
       await once(proxy, "listening");
       const proxyPort = (proxy.address() as AddressInfo).port;
-      const executable = runtime === "node" ? process.execPath : "bun";
+      const executable = runtime;
       const args = [
         ...(runtime === "node" ? ["--import", "tsx"] : []), "src/cli.ts", "registries", "--devices", "--count",
         "--url", `https://ha.proxy.invalid:${targetPort}`,
-        "--config", join(directory, "settings.json"), "--format", "json-compact", "--timeout", "3000",
+        "--config", join(directory, "settings.json"),
       ];
       const options = {
         env: {
@@ -87,11 +88,12 @@ describe.skipIf(!hasOpenSsl)("verified TLS through WebSocket environment proxies
         },
         timeout: 8000,
       };
-      const result = await run(executable, args, options);
+      const result = await run(executable, [...args, "--format", "json-compact", "--timeout", "3000"], options);
       expect(JSON.parse(result.stdout)).toEqual({ device_registry_count: 0 });
       expect(connections).toEqual([`ha.proxy.invalid:${targetPort}`]);
       expect(authenticated).toEqual([{ type: "auth", access_token: "synthetic-registry-token" }]);
-      for (const secret of ["proxy-user", "proxy-password", "synthetic-registry-token"]) {
+      const secrets = ["proxy-user", "proxy-password", "synthetic-registry-token"];
+      for (const secret of secrets) {
         expect(result.stdout + result.stderr).not.toContain(secret);
       }
 
@@ -104,13 +106,20 @@ describe.skipIf(!hasOpenSsl)("verified TLS through WebSocket environment proxies
         socket.on("error", () => socket.destroy());
         socket.resume();
       });
-      const failure = await run(executable, [...args.slice(0, -1), "100"], options)
-        .catch(error => ({ code: error.code, stdout: error.stdout, stderr: error.stderr }));
-      expect(failure).toMatchObject({ code: 1 });
-      expect(failure.stdout).toContain('"success":false');
-      expect(failure.stderr).toContain("WebSocket handshake timed out");
-      expect(stalled).toHaveLength(1);
-      await vi.waitFor(() => expect(stalled[0]?.readableEnded || stalled[0]?.destroyed).toBe(true));
+      for (const format of ["json-compact", "toon"]) {
+        const failure = await run(executable, [...args, "--format", format, "--timeout", "100"], options)
+          .catch(error => ({ code: error.code, stdout: error.stdout, stderr: error.stderr }));
+        expect(failure).toMatchObject({ code: 1 });
+        const payload = format === "toon" ? decode(failure.stdout) : JSON.parse(failure.stdout);
+        expect(payload).toMatchObject({ success: false, error: "WebSocket handshake timed out" });
+        expect(failure.stderr).toContain("WebSocket handshake timed out");
+        expect(stalled).toHaveLength(1);
+        await vi.waitFor(() => expect(stalled[0]?.readableEnded || stalled[0]?.destroyed).toBe(true));
+        stalled.pop();
+        for (const secret of secrets) {
+          expect(failure.stdout + failure.stderr).not.toContain(secret);
+        }
+      }
     } finally {
       for (const socket of ws.clients) socket.terminate();
       for (const socket of sockets) socket.destroy();
