@@ -3,6 +3,8 @@
  */
 import type WebSocket from "ws";
 
+const HANDSHAKE_TIMEOUT = "WebSocket handshake timed out";
+
 /** Await the next frame without retaining timers or listeners after a failure. */
 export async function waitForWebSocketMessage<T>(socket: WebSocket | null, timeout: number, signal?: AbortSignal): Promise<T> {
   signal?.throwIfAborted();
@@ -11,11 +13,15 @@ export async function waitForWebSocketMessage<T>(socket: WebSocket | null, timeo
     const cleanup = () => {
       clearTimeout(timer);
       socket.removeListener("message", onMessage);
-      socket.removeListener("error", onError);
+      socket.removeListener("error", onSocketError);
       socket.removeListener("close", onClose);
       signal?.removeEventListener("abort", onAbort);
     };
     const onError = (error: Error) => { cleanup(); reject(error); };
+    // The WebSocket transport's opening timer can fire before the authentication timer.
+    const onSocketError = (error: Error) => onError(error.message === "Opening handshake has timed out"
+      ? new Error(HANDSHAKE_TIMEOUT, { cause: error })
+      : error);
     const onAbort = () => onError(signal!.reason as Error);
     const onClose = () => onError(new Error("WebSocket closed during authentication"));
     const onMessage = (raw: WebSocket.RawData) => {
@@ -26,9 +32,9 @@ export async function waitForWebSocketMessage<T>(socket: WebSocket | null, timeo
         reject(error);
       }
     };
-    const timer = setTimeout(() => onError(new Error("WebSocket handshake timed out")), timeout);
+    const timer = setTimeout(() => onError(new Error(HANDSHAKE_TIMEOUT)), timeout);
     socket.once("message", onMessage);
-    socket.once("error", onError);
+    socket.once("error", onSocketError);
     socket.once("close", onClose);
     signal?.addEventListener("abort", onAbort, { once: true });
   });

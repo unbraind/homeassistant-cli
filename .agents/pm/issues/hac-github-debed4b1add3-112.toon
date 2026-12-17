@@ -1,0 +1,124 @@
+id: hac-github-debed4b1add3-112
+title: Restore baseline CI gates that block scheduled releases
+description: "GH issue #112: https://github.com/unbraind/homeassistant-cli/issues/112 · author @unbraind · created 2026-12-17T12:43:01Z · updated 2026-12-17T12:43:01Z"
+type: Issue
+pm_format_version: 4
+status: open
+priority: 2
+tags[2]: "gh:unbraind/homeassistant-cli#112","github_author:unbraind"
+created_at: "2026-12-17T12:43:01Z"
+updated_at: "2026-12-17T13:00:18.818Z"
+author: pm-github
+deferred_fields[3]{field,reason}:
+  acceptance_criteria,Imported from GitHub issue #112. Required fields can be filled after triage.
+  deadline,Imported from GitHub issue #112. Required fields can be filled after triage.
+  estimated_minutes,Imported from GitHub issue #112. Required fields can be filled after triage.
+comments[3]{created_at,author,text}:
+  "2026-12-17T12:54:47.774Z",codex-agent,"Reproduced on e4c86d2: the two Bun 1.4.5 WSS proxy cases failed with the opening-handshake timeout text and both Node cases passed. The full Bun audit returned 47 findings. Hosted Trivy returned five high findings. The locked pm CLI could not load the GitHub importer or the current changelog extension. Upgrading the CLI to pick up patched tar also restored the importer, which created this item."
+  "2026-12-17T12:56:33.826Z",codex-agent,Bun 1.4.4 rewrote its ws shim and began honoring handshakeTimeout. The shim in 1.4.5 retains that implementation. Normalize the opening timeout at the shared handshake boundary and keep its cause. Reverting that code in an isolated baseline caused the timeout unit regression and both Bun TLS cases to fail. The two Node TLS cases passed. Reverting the workflow trigger failed the title contract test. GitHub blocks pull_request_target by default and the title job can run with read-only pull_request permissions.
+  "2026-12-17T13:00:13.141Z",codex-agent,"Revert proof and gates: the original manifest and lock fail the same Bun audit with 47 findings and the same Trivy 0.70.0 scan with five high findings. The updated frozen graph gives 0/0. The earlier pm CLI 2026.10.3 failed to activate the changelog extension, while 2026.12.15 passes the strict check with the same 93 published items. Final targeted runs passed 160 tests in 12 files each through npm and Bun. Typecheck, lint, build, version parity, static contracts, PM validation (95 items with zero drift), and packed npx/bunx smoke passed locally. Coverage and remaining required checks are hosted gates."
+files[7]{path,scope,note}:
+  .github/workflows/commit-quality.yml,project,Read-only pull request title validation
+  bun.lock,project,Reproducible security graph
+  package.json,project,Patched direct dependencies and transitive floors
+  src/api/websocket-handshake.ts,project,Shared authentication timeout normalization
+  tests/api-websocket.test.ts,project,Transport error cause and listener cleanup regression
+  tests/commit-quality-workflow.test.ts,project,Title workflow trigger and policy contract
+  tests/websocket-tls-proxy-e2e.test.ts,project,Node and Bun TLS proxy regression
+tests[4]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm test -- --maxWorkers=2 tests/api-websocket.test.ts tests/websocket-tls-proxy-e2e.test.ts tests/commit-quality-workflow.test.ts tests/api-websocket-proxy.test.ts tests/websocket-proxy-integration.test.ts tests/api-registries-ws.test.ts tests/registries.test.ts tests/api-base-integration.test.ts tests/api-base.test.ts tests/api-system-extended.test.ts tests/cli.test.ts tests/release-workflow-contract.test.ts,project,codex-agent,"2026-12-17T12:57:05.926Z",local_mutation,fix/baseline-gates-1217
+  bun run test --maxWorkers=2 tests/api-websocket.test.ts tests/websocket-tls-proxy-e2e.test.ts tests/commit-quality-workflow.test.ts tests/api-websocket-proxy.test.ts tests/websocket-proxy-integration.test.ts tests/api-registries-ws.test.ts tests/registries.test.ts tests/api-base-integration.test.ts tests/api-base.test.ts tests/api-system-extended.test.ts tests/cli.test.ts tests/release-workflow-contract.test.ts,project,codex-agent,"2026-12-17T12:57:09.167Z",local_mutation,fix/baseline-gates-1217
+  "bun run security:audit",project,codex-agent,"2026-12-17T12:57:12.294Z",local_mutation,fix/baseline-gates-1217
+  "bun run security:trivy",project,codex-agent,"2026-12-17T12:57:16.339Z",local_mutation,fix/baseline-gates-1217
+test_runs[7]:
+  - run_id: test-local-mxrkdyre-jfpyws
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:57:20.415Z"
+    finished_at: "2026-12-17T12:57:37.850Z"
+    recorded_at: "2026-12-17T12:57:37.850Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      npm test -- --maxWorkers=2 tests/api-websocket.test.ts tests/websocket-tls-proxy-e2e.test.ts tests/commit-quality-workflow.test.ts tests/api-websocket-proxy.test.ts tests/websocket-proxy-integration.test.ts tests/api-registries-ws.test.ts tests/registries.test.ts tests/api-base-integration.test.ts tests/api-base.test.ts tests/api-system-extended.test.ts tests/cli.test.ts tests/release-workflow-contract.test.ts,schema,schema,source,local_source_ref
+  - run_id: test-local-mxrkee5f-iy99ls
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:57:39.523Z"
+    finished_at: "2026-12-17T12:57:57.795Z"
+    recorded_at: "2026-12-17T12:57:57.795Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      bun run test --maxWorkers=2 tests/api-websocket.test.ts tests/websocket-tls-proxy-e2e.test.ts tests/commit-quality-workflow.test.ts tests/api-websocket-proxy.test.ts tests/websocket-proxy-integration.test.ts tests/api-registries-ws.test.ts tests/registries.test.ts tests/api-base-integration.test.ts tests/api-base.test.ts tests/api-system-extended.test.ts tests/cli.test.ts tests/release-workflow-contract.test.ts,schema,schema,source,local_source_ref
+  - run_id: test-local-mxrkeh89-dsy3zr
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:57:59.508Z"
+    finished_at: "2026-12-17T12:58:01.785Z"
+    recorded_at: "2026-12-17T12:58:01.785Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      "bun run security:audit",schema,schema,source,local_source_ref
+  - run_id: test-local-mxrkf6qn-fcw5s5
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:58:21.887Z"
+    finished_at: "2026-12-17T12:58:34.846Z"
+    recorded_at: "2026-12-17T12:58:34.846Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      npm test -- --maxWorkers=2 tests/api-websocket.test.ts tests/websocket-tls-proxy-e2e.test.ts tests/commit-quality-workflow.test.ts tests/api-websocket-proxy.test.ts tests/websocket-proxy-integration.test.ts tests/api-registries-ws.test.ts tests/registries.test.ts tests/api-base-integration.test.ts tests/api-base.test.ts tests/api-system-extended.test.ts tests/cli.test.ts tests/release-workflow-contract.test.ts,schema,schema,source,local_source_ref
+  - run_id: test-local-mxrkfjk8-8nczke
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:58:37.208Z"
+    finished_at: "2026-12-17T12:58:51.464Z"
+    recorded_at: "2026-12-17T12:58:51.464Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      bun run test --maxWorkers=2 tests/api-websocket.test.ts tests/websocket-tls-proxy-e2e.test.ts tests/commit-quality-workflow.test.ts tests/api-websocket-proxy.test.ts tests/websocket-proxy-integration.test.ts tests/api-registries-ws.test.ts tests/registries.test.ts tests/api-base-integration.test.ts tests/api-base.test.ts tests/api-system-extended.test.ts tests/cli.test.ts tests/release-workflow-contract.test.ts,schema,schema,source,local_source_ref
+  - run_id: test-local-mxrkfm1d-3jeljl
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:58:53.130Z"
+    finished_at: "2026-12-17T12:58:54.673Z"
+    recorded_at: "2026-12-17T12:58:54.673Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      "bun run security:audit",schema,schema,source,local_source_ref
+  - run_id: test-local-mxrkfqzq-lkluw0
+    kind: test
+    status: passed
+    started_at: "2026-12-17T12:58:56.309Z"
+    finished_at: "2026-12-17T12:59:01.094Z"
+    recorded_at: "2026-12-17T12:59:01.094Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      "bun run security:trivy",schema,schema,source,local_source_ref
+docs[2]{path,scope,note}:
+  docs/API.md,project,Documented CLI API surface
+  README.md,project,Public CLI usage
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-17T12:43:01Z"
+github_link_only: false
+github_number: 112
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-17T12:43:01Z"
+github_url: "https://github.com/unbraind/homeassistant-cli/issues/112"
+body: "PR #111 restores release changelog preparation for #106. It passes the changelog, package-smoke and static-contract jobs. The following independent failures still block release verification.\n\n- **Bun WebSocket TLS tests.** Node quality, Bun quality and coverage each pass 1,492 tests and fail the two Bun cases in `tests/websocket-tls-proxy-e2e.test.ts`. On unchanged `master` at `e4c86d27f201e35da04e5dd276c820f0a1e25199`, the focused test under Bun 1.4.5 reproduced the same two failures. The CLI reports “Opening handshake has timed out” for the silent-proxy cases and the existing assertions expect “WebSocket handshake timed out.” Preserve the timeout, failure exit and sanitization guarantees when fixing or normalizing the behavior. [CI run](https://github.com/unbraind/homeassistant-cli/actions/runs/50055146334)\n- **Dependency security.** The unchanged Bun lockfile fails the audit with 47 findings and Trivy with five high findings. #107 and #110 already cover source-map-js and Undici respectively. The scan also flags the locked `ws@8.21.3`, and the audit reports additional development and transitive findings. Track the remaining lockfile remediation here and keep both gates at their existing thresholds. This records scanner findings and does not establish product exploitability. [Security run](https://github.com/unbraind/homeassistant-cli/actions/runs/50055146573)\n- **Commit Quality workflow startup.** The separate pull-request-target run reports `startup_failure` and contains no jobs. The ordinary CI commit audit passes. Diagnose the startup failure independently of the title or changelog changes. [Commit Quality run](https://github.com/unbraind/homeassistant-cli/actions/runs/50055146180)\n\nVerify the gate repairs on their exact revision. The scheduled publication workflow remains responsible for creating the release."
