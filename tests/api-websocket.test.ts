@@ -183,6 +183,15 @@ describe("HomeAssistantWebSocketClient – waitForMessage() error cases", () => 
     expect(ws.listenerCount("close")).toBe(0);
   });
 
+  it("normalizes the transport timeout and retains its cause", async () => {
+    const ws = new FakeWs(1);
+    const cause = new Error("Opening handshake has timed out");
+    const result = waitForWebSocketMessage(ws as unknown as WebSocket, fastConfig.timeout);
+    ws.emit("error", cause);
+    await expect(result).rejects.toMatchObject({ message: "WebSocket handshake timed out", cause });
+    expect(ws.listenerCount("error")).toBe(0);
+  });
+
   it("times out when no message arrives", async () => {
     const client = new HomeAssistantWebSocketClient(fastConfig);
     const ic = client as unknown as InternalClient;
