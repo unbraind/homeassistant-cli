@@ -86,15 +86,15 @@
     "@types/proxy-from-env": "^1.0.4",
     "@types/ws": "^8.18.1",
     "@unbrained/pm-cli": "2026.12.15",
-    "@vitest/coverage-v8": "^4.1.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.17.0",
-    "eslint-plugin-jsdoc": "63.3.3",
+    "eslint-plugin-jsdoc": "65.8.3",
     "globals": "^17.9.0",
-    "jscpd": "5.0.14",
+    "jscpd": "5.4.3",
     "tsx": "^4.23.11",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.76.0",
-    "vitest": "^4.1.12"
+    "vitest": "^5.1.2"
   },
   "overrides": {
     "brace-expansion": "5.0.12",
