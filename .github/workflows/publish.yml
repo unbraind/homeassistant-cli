@@ -75,6 +75,21 @@ jobs:
       - name: Package smoke (npx + bunx)
         run: bun run release:dry-run
 
+      - name: Use an npm that supports trusted publishing
+        if: env.RELEASE_DRY_RUN != 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Node 22 bundles npm 10, which cannot exchange the job's OIDC token for an npm
+          # credential and falls back to the stored token. Install a job-local npm 11 so
+          # publication uses npm trusted publishing (the fleet release workflow does the same).
+          npm install --prefix "$RUNNER_TEMP/npm-11.21.0" npm@11.21.0 --ignore-scripts --no-audit --no-fund
+          echo "$RUNNER_TEMP/npm-11.21.0/node_modules/.bin" >> "$GITHUB_PATH"
+          export PATH="$RUNNER_TEMP/npm-11.21.0/node_modules/.bin:$PATH"
+          active="$(npm --version)"
+          [[ "$active" == "11.21.0" ]] || { echo "::error::Expected npm 11.21.0, got $active"; exit 1; }
+          echo "npm $active can exchange an OIDC token for a registry credential."
+
       - name: Publish package for npm and Bun consumers
         if: env.RELEASE_DRY_RUN != 'true'
         run: |

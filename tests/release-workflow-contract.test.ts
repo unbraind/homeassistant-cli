@@ -36,6 +36,19 @@ describe("tag publication workflow contract", () => {
     expect(workflow).toContain("Report non-publishing rehearsal");
   });
 
+  it("publishes with an npm that can exchange the job's OIDC token", () => {
+    const setup = workflow.indexOf("- name: Use an npm that supports trusted publishing");
+    const publish = workflow.indexOf("- name: Publish package for npm and Bun consumers");
+    expect(setup).toBeGreaterThan(-1);
+    expect(setup).toBeLessThan(publish);
+    const version = workflow.slice(setup, publish).match(/ npm@(\d+)\.(\d+)\.(\d+) /);
+    expect(version).not.toBeNull();
+    const [major, minor, patch] = version!.slice(1).map(Number);
+    // npm 11.5.1 is the first release that exchanges a GitHub OIDC token for a registry
+    // credential; the Node 22 bundled npm 10 falls back to the stored token instead.
+    expect(major * 1_000_000 + minor * 1_000 + patch).toBeGreaterThanOrEqual(11_005_001);
+  });
+
   it.each([
     "Publish package for npm and Bun consumers",
     "Verify npm, npx, Bun, and bunx consumption",
