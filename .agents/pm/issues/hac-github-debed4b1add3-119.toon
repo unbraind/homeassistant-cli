@@ -1,18 +1,22 @@
 id: hac-github-debed4b1add3-119
-title: Intermittent socket hang up in the WSS-through-https-proxy E2E test blocks the Auto Release
+title: Stabilize the WSS handoff through HTTPS proxies
 description: "GH issue #119: https://github.com/unbraind/homeassistant-cli/issues/119 · author @unbraind · created 2026-12-18T09:17:29Z · updated 2026-12-18T10:27:49Z"
 type: Issue
 pm_format_version: 4
-status: open
+status: closed
 priority: 2
 tags[2]: "gh:unbraind/homeassistant-cli#119","github_author:unbraind"
 created_at: "2026-12-18T09:17:29Z"
-updated_at: "2026-12-18T11:26:57.455Z"
+updated_at: "2026-12-18T13:04:18.071Z"
+deadline: "2026-12-18T00:00:00.000Z"
+closed_at: "2026-12-18T13:04:15.765Z"
+completed_at: "2026-12-18T12:01:13.000Z"
 author: pm-github
-deferred_fields[3]{field,reason}:
-  acceptance_criteria,Imported from GitHub issue #119. Required fields can be filled after triage.
-  deadline,Imported from GitHub issue #119. Required fields can be filled after triage.
-  estimated_minutes,Imported from GitHub issue #119. Required fields can be filled after triage.
+estimated_minutes: 120
+acceptance_criteria: "The WSS-through-HTTPS-proxy E2E test passes 50/50 loaded runs on affected Node versions with no retries, skips or timeout-only changes; Verified target TLS, SNI and credential redaction are unchanged; non-200 CONNECT replies keep the agent's response path"
+resolution: "Delivered by #121: verified target TLS is layered over the CONNECT tunnel through a Duplex stream"
+expected_result: WSS through HTTP and HTTPS proxies connects reliably with verified TLS and redacted credentials
+actual_result: "Loaded E2E loops pass 50/50 on Node 22.24.0 and 26.15.1 (master: 40/50 and 38/50); CI green on the merged head"
 comments[5]{created_at,author,text}:
   "2026-12-18T10:50:26.322Z",codex-agent,"Imported GitHub #119 with pinned PM after checking the tracker for a match. Started 50 full-file invocations per runtime on master 9b2f84f, each with a fresh HOME/XDG_CONFIG_HOME and synthetic loopback endpoints. Will compare against loaded runs and prove the causal change with a behavioral revert."
   "2026-12-18T10:55:25.725Z",codex-agent,"Reproduced the reported socket hang up in the loaded master loops on Node 22.24.0 (the failed CI job's version) and Node 26.15.1. Debug output reaches the target TLS upgrade after CONNECT succeeds. Node's fresh-socket pending-read probe can interpret encrypted target handshake records as unsolicited HTTP response bytes (https://github.com/nodejs/node/issues/68144). The proposed fix keeps the existing CONNECT negotiation and target TLS verification, using a Duplex boundary between them so HTTP cannot peek at the tunnel's encrypted TCP bytes. The baseline also had a separate case where the 100 ms timeout expired before the stalled proxy received CONNECT."
@@ -27,6 +31,7 @@ tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
   npm test -- tests/api-websocket-proxy.test.ts tests/websocket-tls-proxy-e2e.test.ts --maxWorkers=1,project,codex-agent,"2026-12-18T10:57:14.394Z",local_mutation,fix/tls-proxy-e2e-1218
 docs[1]{path,scope,note}:
   CONTRIBUTING.md,project,Documented OpenSSL and quality gate prerequisites
+close_reason: "Delivered by #121 \"fix(websocket): stabilize WSS proxy handoff\" (merged as 7314ee4). A successful WSS CONNECT tunnel is wrapped in a Duplex stream before target TLS starts, so Node (nodejs/node#68144) no longer mistakes TLS handshake bytes for an unsolicited HTTP response. Loaded E2E loops: master 40/50 (Node 22.24.0) and 38/50 (Node 26.15.1); fixed 50/50 on both. Revert proof: three handoff tests fail with master src. GitHub issue #119 closed by #121."
 github_close_reason: ""
 github_closed_at: ""
 github_created_at: "2026-12-18T09:17:29Z"
