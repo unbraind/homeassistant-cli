@@ -1,6 +1,10 @@
 /**
  * Selects an explicit HTTP CONNECT agent for environment-proxied WebSockets.
  */
+import type { ClientRequest } from "node:http";
+import { isIP, type Socket } from "node:net";
+import { Duplex } from "node:stream";
+import tls from "node:tls";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { getProxyForUrl } from "proxy-from-env";
 
@@ -12,6 +16,35 @@ class WebSocketProxyAgent extends HttpsProxyAgent<string> {
     const controller = new AbortController();
     super(proxy, { headers, signal: controller.signal });
     this.controller = controller;
+  }
+
+  /** Layer target TLS over the tunnel as a stream, keeping encrypted records out of HTTP's socket probe. */
+  override async connect(
+    request: ClientRequest, options: Parameters<HttpsProxyAgent<string>["connect"]>[1],
+  ): Promise<Socket> {
+    if (!options.secureEndpoint) return super.connect(request, options);
+
+    let established = false;
+    const onProxyConnect = ({ statusCode }: { statusCode: number }) => {
+      established = statusCode === 200;
+    };
+    request.once("proxyConnect", onProxyConnect);
+    try {
+      const tunnel = await super.connect(request, { ...options, secureEndpoint: false });
+      if (!established) return tunnel;
+
+      // Node #68144 can mistake pending TLS records on a fresh CONNECT tunnel
+      // for an unsolicited HTTP response. A Duplex has no raw TCP handle to probe.
+      const { host, servername, ...tlsOptions } = options;
+      return tls.connect({
+        ...tlsOptions,
+        host,
+        servername: servername ?? (host && !isIP(host) ? host : undefined),
+        socket: Duplex.from({ readable: tunnel, writable: tunnel }),
+      });
+    } finally {
+      request.removeListener("proxyConnect", onProxyConnect);
+    }
   }
 
   override destroy(): void {

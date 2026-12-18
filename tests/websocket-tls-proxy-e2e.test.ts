@@ -107,7 +107,8 @@ describe.skipIf(!hasOpenSsl)("verified TLS through WebSocket environment proxies
         socket.resume();
       });
       for (const format of ["json-compact", "toon"]) {
-        const failure = await run(executable, [...args, "--format", format, "--timeout", "100"], options)
+        // Leave time for the subprocess to negotiate TLS with the proxy before testing the stalled CONNECT.
+        const failure = await run(executable, [...args, "--format", format, "--timeout", "500"], options)
           .catch(error => ({ code: error.code, stdout: error.stdout, stderr: error.stderr }));
         expect(failure).toMatchObject({ code: 1 });
         const payload = format === "toon" ? decode(failure.stdout) : JSON.parse(failure.stdout);
