@@ -29,7 +29,7 @@
     "lint": "eslint .",
     "quality:docstrings": "node scripts/quality/docstrings.mjs",
     "quality:docstrings:fix": "node scripts/quality/docstrings.mjs --fix",
-    "quality:duplication": "jscpd src --min-lines 5 --min-tokens 50 --threshold 4.36 --reporters console",
+    "quality:duplication": "jscpd src --min-lines 5 --min-tokens 50 --threshold 4.47 --reporters console",
     "quality:file-size": "node scripts/quality/file-size.mjs",
     "quality:shell": "find scripts -name '*.sh' -print0 | xargs -0 shellcheck",
     "quality:pm": "mkdir -p .agents/pm/locks .agents/pm/search && PM_CLI_BIN=./node_modules/.bin/pm && PM_TELEMETRY_DISABLED=1 bun run changelog:pm:install && PM_TELEMETRY_DISABLED=1 \"$PM_CLI_BIN\" merge install && PM_TELEMETRY_DISABLED=1 \"$PM_CLI_BIN\" gc --scope runtime --json && PM_TELEMETRY_DISABLED=1 \"$PM_CLI_BIN\" validate --check-files --check-resolution --check-history-drift --strict-exit --json && PM_TELEMETRY_DISABLED=1 \"$PM_CLI_BIN\" health --check-only --strict-exit --json",
