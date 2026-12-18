@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Stabilize the WSS handoff through HTTPS proxies ([hac-github-debed4b1add3-119](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-119.toon))
+
 ## 2026.12.18 - 2026-12-18
 
 ### Fixed

@@ -2,11 +2,11 @@ id: hac-t3ft
 title: Publish releases through npm trusted publishing
 description: "The v2026.12.18 tag Release run 50270078102 passed every gate on attempt 2 and then failed at npm publish with E404 on PUT. The publish job runs Node 22, whose bundled npm 10.9.9 cannot exchange the job's OIDC token, so npm used the stored NPM_TOKEN secret (2026-07-21), which the registry refuses. jellyfin-cli publishes with npm 11 and its 2026.12.18 publisher is GitHub Actions OIDC. Install a job-local npm 11.21.0 before the publish step (the fleet pm-ops release step) and pin it with a workflow contract test."
 type: Task
-status: in_progress
+status: blocked
 priority: 1
 tags[3]: ci,npm,release
 created_at: "2026-12-18T11:22:56.805Z"
-updated_at: "2026-12-18T11:22:56.805Z"
+updated_at: "2026-12-18T13:04:19.692Z"
 deadline: "2026-12-19T00:00:00.000Z"
 assignee: orchestrator
 author: orchestrator
