@@ -96,6 +96,18 @@ describe("repairs commands", () => {
     });
   });
 
+  it("sorts severities the CLI does not know after the known ones", async () => {
+    listRepairIssues.mockResolvedValue({ issues: [
+      issue({ severity: "future", issue_id: "u" }),
+      issue({ severity: "critical", issue_id: "c" }),
+      issue({ severity: "advisory", issue_id: "a" }),
+    ] });
+    await createRepairsCommand().parseAsync(["list"], { from: "user" });
+    const result = JSON.parse(output.join("\n")) as { issues: { issue_id: string; severity: string }[] };
+    expect(result.issues.map(({ issue_id, severity }) => `${severity}:${issue_id}`))
+      .toEqual(["critical:c", "advisory:a", "future:u"]);
+  });
+
   it("returns aggregate counts without issue identifiers", async () => {
     listRepairIssues.mockResolvedValue({ issues: [
       issue({ severity: "critical" }), issue({ severity: "warning", issue_id: "two" }),
