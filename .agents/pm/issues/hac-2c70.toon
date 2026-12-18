@@ -1,0 +1,21 @@
+id: hac-2c70
+title: Assess Vitest mocks under the native Bun runtime
+description: Forcing Bun 1.4.5 as the Vitest executable exposes module-mock failures. The documented Bun command uses Vitest's Node executable.
+type: Issue
+pm_format_version: 4
+status: open
+priority: 3
+tags[2]: bun,testing
+created_at: "2026-12-18T11:02:47.451Z"
+updated_at: "2026-12-18T11:02:47.451Z"
+author: codex-agent
+acceptance_criteria: "Determine native Bun support for the Vitest 4.1.12 suite and document the runtime contract. If supported, make module mocks work under native Bun and verify the full suite with synthetic loopback fixtures."
+deferred_fields[3]{field,reason}:
+  assignee,Schedule after deciding whether the documented test runner should support native Bun.
+  deadline,Schedule after deciding whether the documented test runner should support native Bun.
+  estimated_minutes,Schedule after deciding whether the documented test runner should support native Bun.
+files[1]{path,scope}:
+  tests/sensor-command.test.ts,project
+docs[1]{path,scope}:
+  CONTRIBUTING.md,project
+body: "On master 9b2f84f, bun --bun run test tests/sensor-command.test.ts failed 12 of 12 cases at mockRequest.mockReset. A full forced-Bun suite on the proxy patch passed 729 of 1505 cases, while the two proxy files passed 30 of 30 in isolation under forced Bun. Keep native Bun suite compatibility independent of GitHub #119."

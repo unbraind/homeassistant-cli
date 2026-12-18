@@ -1,3 +1,9 @@
+import { EventEmitter } from "node:events";
+import type { ClientRequest } from "node:http";
+import { Socket } from "node:net";
+import { Duplex } from "node:stream";
+import { finished } from "node:stream/promises";
+import tls from "node:tls";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { HttpsProxyAgent } from "https-proxy-agent";
 import { websocketProxyAgent } from "../src/api/websocket-proxy.js";
@@ -86,4 +92,76 @@ describe("WebSocket environment proxy selection", () => {
         .toThrow("Invalid WebSocket proxy configuration: expected an HTTP(S) proxy URL");
     },
   );
+});
+
+describe("WebSocket CONNECT tunnel handoff", () => {
+  it.each([
+    { host: "ha.example.test", servername: undefined, expectedServername: "ha.example.test" },
+    { host: "127.0.0.1", servername: undefined, expectedServername: undefined },
+    { host: "ha.example.test", servername: "override.example.test", expectedServername: "override.example.test" },
+  ])("layers verified target TLS over a stream for $host (SNI $servername)", async ({
+    host, servername, expectedServername,
+  }) => {
+    vi.stubEnv("HTTPS_PROXY", "https://127.0.0.1:8080");
+    const agent = websocketProxyAgent("wss://ha.example.test") as HttpsProxyAgent<string>;
+    const request = new EventEmitter() as ClientRequest;
+    const tunnel = new Socket();
+    const secure = new tls.TLSSocket();
+    const connect = vi.spyOn(HttpsProxyAgent.prototype, "connect").mockImplementation(async (req) => {
+      req.emit("proxyConnect", { statusCode: 200 });
+      return tunnel;
+    });
+    const upgrade = vi.spyOn(tls, "connect").mockReturnValue(secure);
+
+    try {
+      const options = { host, port: 443, secureEndpoint: true, servername, rejectUnauthorized: true };
+      await expect(agent.connect(request, options)).resolves.toBe(secure);
+      expect(connect).toHaveBeenCalledWith(request, { ...options, secureEndpoint: false });
+      expect(upgrade).toHaveBeenCalledWith(expect.objectContaining({
+        host, servername: expectedServername, rejectUnauthorized: true, socket: expect.any(Duplex),
+      }));
+      expect(upgrade.mock.calls[0]?.[0]).not.toEqual(expect.objectContaining({ socket: expect.any(Socket) }));
+      expect(request.listenerCount("proxyConnect")).toBe(0);
+    } finally {
+      const tlsOptions = upgrade.mock.calls[0]?.[0] as tls.ConnectionOptions | undefined;
+      if (tlsOptions?.socket) {
+        const closed = finished(tlsOptions.socket).catch(() => undefined);
+        tlsOptions.socket.destroy();
+        await closed;
+      }
+      upgrade.mockRestore();
+      connect.mockRestore();
+      agent.destroy();
+      secure.destroy();
+      tunnel.destroy();
+    }
+  });
+
+  it.each([
+    { statusCode: 200, secureEndpoint: false },
+    { statusCode: 407, secureEndpoint: true },
+  ])("preserves the agent response for CONNECT $statusCode (target TLS $secureEndpoint)", async ({
+    statusCode, secureEndpoint,
+  }) => {
+    vi.stubEnv("ALL_PROXY", "https://127.0.0.1:8080");
+    const agent = websocketProxyAgent("wss://ha.example.test") as HttpsProxyAgent<string>;
+    const request = new EventEmitter() as ClientRequest;
+    const socket = new Socket();
+    const connect = vi.spyOn(HttpsProxyAgent.prototype, "connect").mockImplementation(async (req) => {
+      req.emit("proxyConnect", { statusCode });
+      return socket;
+    });
+    const upgrade = vi.spyOn(tls, "connect");
+
+    try {
+      await expect(agent.connect(request, { host: "ha.example.test", port: 443, secureEndpoint })).resolves.toBe(socket);
+      expect(upgrade).not.toHaveBeenCalled();
+      expect(request.listenerCount("proxyConnect")).toBe(0);
+    } finally {
+      upgrade.mockRestore();
+      connect.mockRestore();
+      agent.destroy();
+      socket.destroy();
+    }
+  });
 });
