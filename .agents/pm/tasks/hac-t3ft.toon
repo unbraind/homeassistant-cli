@@ -1,0 +1,29 @@
+id: hac-t3ft
+title: Publish releases through npm trusted publishing
+description: "The v2026.12.18 tag Release run 50270078102 passed every gate on attempt 2 and then failed at npm publish with E404 on PUT. The publish job runs Node 22, whose bundled npm 10.9.9 cannot exchange the job's OIDC token, so npm used the stored NPM_TOKEN secret (2026-07-21), which the registry refuses. jellyfin-cli publishes with npm 11 and its 2026.12.18 publisher is GitHub Actions OIDC. Install a job-local npm 11.21.0 before the publish step (the fleet pm-ops release step) and pin it with a workflow contract test."
+type: Task
+status: in_progress
+priority: 1
+tags[3]: ci,npm,release
+created_at: "2026-12-18T11:22:56.805Z"
+updated_at: "2026-12-18T11:22:56.805Z"
+deadline: "2026-12-19T00:00:00.000Z"
+assignee: orchestrator
+author: orchestrator
+estimated_minutes: 30
+acceptance_criteria: publish.yml installs a job-local npm >= 11.5.1 before 'Publish package for npm and Bun consumers' and guarded by the dry-run condition; tests/release-workflow-contract.test.ts fails when the step is missing or after the publish step; A non-dry-run Release dispatch for v2026.12.18 publishes @unbrained/homeassistant-cli@2026.12.18 with npm _npmUser GitHub Actions <npm-oidc-no-reply@github.com>
+comments[1]{created_at,author,text}:
+  "2026-12-18T11:22:56.805Z",orchestrator,"Revert proof: the new contract test fails on the master workflow and 7/7 pass with the npm 11 step."
+notes[1]{created_at,author,text}:
+  "2026-12-18T11:22:56.805Z",orchestrator,Attempt 1 of run 50270078102 failed on the homeassistant-cli#119 proxy E2E flake. Attempt 2 passed 1500 tests and reached npm publish.
+learnings[1]{created_at,author,text}:
+  "2026-12-18T11:22:56.805Z",orchestrator,"Node 22 bundles npm 10.9.9 which cannot use npm trusted publishing: it signs provenance with the OIDC token but authenticates the PUT with NODE_AUTH_TOKEN. A refused token surfaces as E404 Not Found on PUT."
+files[3]{path,scope}:
+  .github/workflows/publish.yml,project
+  tests/release-workflow-contract.test.ts,project
+  docs/RELEASING.md,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  bunx vitest run tests/release-workflow-contract.test.ts,project,orchestrator,"2026-12-18T11:22:56.805Z",local_mutation,ci/npm-trusted-publishing-1218
+docs[1]{path,scope}:
+  docs/RELEASING.md,project
+body: "Fix for the stranded v2026.12.18 release (master 9b2f84f and tag exist; npm latest is 2026.8.10). After merge: dispatch the Release workflow from master with tag v2026.12.18 and dry_run false; verify npm latest 2026.12.18 and its _npmUser. If npm still refuses: the package has no trusted publisher for publish.yml and the owner must add one (or replace NPM_TOKEN)."
