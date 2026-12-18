@@ -19,7 +19,7 @@ Scheduled runs always use the production push path. Manual dispatch defaults to 
 The release environment must define:
 
 - `RELEASE_PAT`: a maintainer token with `contents:write` and permission to bypass the protected `master` branch for the checked release commit/tag push. The workflow does not persist this token in checkout; the script scopes it to the push command.
-- `NPM_TOKEN`: a read-write npm token for the public `@unbrained/homeassistant-cli` package.
+- `NPM_TOKEN`: a fallback read-write npm token for the public `@unbrained/homeassistant-cli` package. Publication uses npm trusted publishing first: npm exchanges the job's GitHub OIDC token for a short-lived registry credential when the package lists this repository's `publish.yml` as a trusted publisher, and uses the stored token only when that exchange fails.
 
 A failed scheduled run opens or updates `Auto Release blocked: scheduled run failed` with the run URL.
 
@@ -68,6 +68,8 @@ GitHub release creation. Only tag-push runs or an explicit manual
 `dry_run: false` selection can publish.
 
 GitHub requires `id-token: write` for npm provenance and the npm registry authentication configured by `actions/setup-node`; the workflow grants only `contents: write` and `id-token: write`.
+
+The OIDC exchange needs npm 11.5.1 or newer. Node 22 bundles npm 10, which skips the exchange and sends the stored token, so the publish job installs a job-local npm 11.21.0 into `$RUNNER_TEMP` before `npm publish` (the release gates keep running on Node 22). `tests/release-workflow-contract.test.ts` fails if that step is missing or comes after the publish step.
 
 ## Local parity
 

@@ -1,0 +1,40 @@
+id: hac-github-debed4b1add3-119
+title: Intermittent socket hang up in the WSS-through-https-proxy E2E test blocks the Auto Release
+description: "GH issue #119: https://github.com/unbraind/homeassistant-cli/issues/119 · author @unbraind · created 2026-12-18T09:17:29Z · updated 2026-12-18T10:27:49Z"
+type: Issue
+pm_format_version: 4
+status: open
+priority: 2
+tags[2]: "gh:unbraind/homeassistant-cli#119","github_author:unbraind"
+created_at: "2026-12-18T09:17:29Z"
+updated_at: "2026-12-18T11:26:57.455Z"
+author: pm-github
+deferred_fields[3]{field,reason}:
+  acceptance_criteria,Imported from GitHub issue #119. Required fields can be filled after triage.
+  deadline,Imported from GitHub issue #119. Required fields can be filled after triage.
+  estimated_minutes,Imported from GitHub issue #119. Required fields can be filled after triage.
+comments[5]{created_at,author,text}:
+  "2026-12-18T10:50:26.322Z",codex-agent,"Imported GitHub #119 with pinned PM after checking the tracker for a match. Started 50 full-file invocations per runtime on master 9b2f84f, each with a fresh HOME/XDG_CONFIG_HOME and synthetic loopback endpoints. Will compare against loaded runs and prove the causal change with a behavioral revert."
+  "2026-12-18T10:55:25.725Z",codex-agent,"Reproduced the reported socket hang up in the loaded master loops on Node 22.24.0 (the failed CI job's version) and Node 26.15.1. Debug output reaches the target TLS upgrade after CONNECT succeeds. Node's fresh-socket pending-read probe can interpret encrypted target handshake records as unsolicited HTTP response bytes (https://github.com/nodejs/node/issues/68144). The proposed fix keeps the existing CONNECT negotiation and target TLS verification, using a Duplex boundary between them so HTTP cannot peek at the tunnel's encrypted TCP bytes. The baseline also had a separate case where the 100 ms timeout expired before the stalled proxy received CONNECT."
+  "2026-12-18T10:58:34.507Z",codex-agent,"Behavioral revert passed the causal check: with the original websocket-proxy implementation, three target-TLS handoff regressions failed (23 of 26 passed); with the fix, 26 of 26 passed. A scratch diagnostic let the real Node 22 pending-read probe observe encrypted loopback bytes on the original tunnel and reproduced the exact E2E socket hang up; the same diagnostic with the stream handoff passed. The stalled CONNECT fixture now allows 500 ms for proxy negotiation and retains the observed CONNECT, socket cleanup, timeout output and credential assertions in both formats."
+  "2026-12-18T11:08:26.054Z",codex-agent,"Local release:verify passed all 10 steps with isolated HOME/XDG_CONFIG_HOME. The documented Bun run and V8 coverage each passed 1505 tests across 136 files, and coverage is 5421/5421 statements, 2859/2859 branches, 1176/1176 functions and 4955/4955 lines. The linked test passed 30 of 30. A forced native-Bun full suite exposed pre-existing Vitest mock failures, reproduced on master in tests/sensor-command.test.ts (12 of 12 failed). The changed proxy files passed 30 of 30 under forced Bun. Compatibility follow-up: hac-2c70."
+  "2026-12-18T11:26:54.869Z",codex-agent,"Final loaded evidence. Each invocation ran the four cases with node node_modules/vitest/vitest.mjs run tests/websocket-tls-proxy-e2e.test.ts --maxWorkers=1 in a fresh HOME/XDG_CONFIG_HOME. Master 9b2f84f: Node 22.24.0 passed 40/50, with 9 socket hang-ups (6 on HTTPS) and one stalled CONNECT assertion. Node 26.15.1 passed 38/50, with 11 socket hang-ups (2 on HTTPS) and one stalled CONNECT assertion. Fixed: 50/50 on Node 22.24.0 and 50/50 on Node 26.15.1, with zero hang-ups or stalled CONNECT assertion failures. The loops overlapped and a single bounded nice-19 CPU process covered the Node 26 tail. Full npm and documented Bun suites and coverage each passed 1505/1505 tests across 136 files. Package smoke, static contracts, PM integrity and the ten-step release verification passed."
+files[3]{path,scope}:
+  src/api/websocket-proxy.ts,project
+  tests/api-websocket-proxy.test.ts,project
+  tests/websocket-tls-proxy-e2e.test.ts,project
+tests[1]{command,scope,provenance{author,created_at,source_kind,source_ref}}:
+  npm test -- tests/api-websocket-proxy.test.ts tests/websocket-tls-proxy-e2e.test.ts --maxWorkers=1,project,codex-agent,"2026-12-18T10:57:14.394Z",local_mutation,fix/tls-proxy-e2e-1218
+docs[1]{path,scope,note}:
+  CONTRIBUTING.md,project,Documented OpenSSL and quality gate prerequisites
+github_close_reason: ""
+github_closed_at: ""
+github_created_at: "2026-12-18T09:17:29Z"
+github_link_only: false
+github_number: 119
+github_release: ""
+github_state: open
+github_state_reason: unspecified
+github_updated_at: "2026-12-18T10:27:49Z"
+github_url: "https://github.com/unbraind/homeassistant-cli/issues/119"
+body: "## What happens\n\nOne case of `tests/websocket-tls-proxy-e2e.test.ts` fails intermittently on GitHub-hosted Ubuntu runners: \"verified TLS through WebSocket environment proxies > retrieves WSS registries through an 'https' proxy on 'node'\". The CLI exits with:\n\n```\nError: Registry query failed: Device registry unavailable. socket hang up\n```\n\nThe same code passes in other runs, so the scheduled Auto Release fails whenever its `release:verify` test step hits this case. Auto Release has not published since 2026.8.10, and #106 stays open.\n\n## Evidence\n\nThe failure appears in three of the last five runs on `master`:\n\n| Run | Job | Commit | Result |\n| --- | --- | --- | --- |\n| CI 50081688672 (2026-12-17 14:55Z) | quality (node) | d31d917 | this test failed |\n| CI 50083708945 (2026-12-17 15:05Z) | all | 5463087 | passed |\n| CI 50089516982 (2026-12-17 15:32Z) | coverage | 079da8e (tracker-only change) | this test failed |\n| Auto Release 50259035521 (2026-12-18 09:09Z) | auto-release | master | this test failed in `release:verify` |\n\n079da8e changes only tracker files, so the failing and passing runs exercise the same code.\n\n## Expected\n\nThe case passes deterministically. Find out why the https proxy sometimes hangs up the CONNECT tunnel before the WSS handshake, for example:\n- a race between the proxy's `connect` handler and the upstream socket;\n- TLS session or ALPN timing under load;\n- the 3000 ms CLI timeout against the 8000 ms subprocess timeout.\n\nFix the cause in the test harness or the proxy code path. Do not retry, skip or loosen the test, and keep its credential-leak assertions intact."
