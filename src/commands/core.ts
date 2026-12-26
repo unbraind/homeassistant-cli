@@ -2,19 +2,16 @@
  * Defines the core command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/index.js";
 import { formatOutput, formatServices, formatStates } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
 import { flattenServices, getServiceNames, normalizeServices } from "../utils/services.js";
-import { parseLimit, resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient, parseLimit } from "../utils/command-helpers.js";
 
 export function createStatusCommand(): Command {
   return new Command("status")
     .description("Check if the Home Assistant API is running")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.getStatus();
       console.log(formatOutput(result, format));
     }));
@@ -24,9 +21,7 @@ export function createConfigCommand(): Command {
   return new Command("config")
     .description("Get the current Home Assistant configuration")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.getConfig();
       console.log(formatOutput(result, format));
     }));
@@ -37,9 +32,7 @@ export function createComponentsCommand(): Command {
     .description("Get list of loaded components")
     .option("--count", "Only return count")
     .action(withExit(async (options: { count?: boolean }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.getComponents();
       if (options.count) {
         console.log(formatOutput({ components_count: result.length }, format));
@@ -54,9 +47,7 @@ export function createEventsCommand(): Command {
     .description("Get list of available events")
     .option("--count", "Only return count")
     .action(withExit(async (options: { count?: boolean }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.getEvents();
       if (options.count) {
         console.log(formatOutput({ events_count: result.length }, format));
@@ -81,9 +72,7 @@ export function createServicesCommand(): Command {
       flat?: boolean;
       schema?: boolean;
     }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const services = await client.getServices();
 
       const filtered = services.filter((serviceDomain) => {
@@ -134,9 +123,7 @@ export function createStatesCommand(): Command {
     .argument("[entity-id]", "Specific entity ID to get state for");
 
   command.action(withExit(async (entityId: string | undefined, options: { count?: boolean; limit?: string }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
     const limit = parseLimit(options.limit);
 
     if (entityId) {
@@ -169,9 +156,7 @@ export function createSetStateCommand(): Command {
 
   command.action(
     withExit(async (entityId: string, state: string, options: { attributes?: string }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       let attributes: Record<string, unknown> | undefined;
       if (options.attributes) {
@@ -192,9 +177,7 @@ export function createDeleteStateCommand(): Command {
     .argument("<entity-id>", "Entity ID to delete");
 
   command.action(withExit(async (entityId: string, _options, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     await client.deleteState(entityId);
     console.log(formatOutput({ success: true, entity_id: entityId }, format));

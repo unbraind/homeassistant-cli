@@ -2,10 +2,9 @@
  * Defines the mqtt command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createMqttCommand(): Command {
   const command = new Command("mqtt")
@@ -25,9 +24,7 @@ export function createMqttCommand(): Command {
     retain?: boolean;
     reload?: boolean;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.publish) {
       if (!options.topic) {

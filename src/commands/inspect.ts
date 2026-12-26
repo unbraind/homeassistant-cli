@@ -2,10 +2,9 @@
  * Defines the inspect command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/index.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createInspectCommand(): Command {
   const command = new Command("inspect")
@@ -15,9 +14,7 @@ export function createInspectCommand(): Command {
     .option("-l, --limit <n>", "History entries limit", "10");
 
   command.action(withExit(async (entityId: string, options: { history?: boolean; limit: string }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const state = await client.getState(entityId);
     
@@ -65,9 +62,7 @@ export function createSummaryCommand(): Command {
     options: { topStates: string; fullStates?: boolean },
     cmd,
   ) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const states = await client.getStates();
 

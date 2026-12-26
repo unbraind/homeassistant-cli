@@ -3,18 +3,15 @@
  */
 import { Command } from "commander";
 import { writeFileSync } from "node:fs";
-import { HomeAssistantClient } from "../api/index.js";
 import { formatCalendars, formatCalendarEvents, formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createCalendarsCommand(): Command {
   return new Command("calendars")
     .description("Get list of calendar entities")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.getCalendars();
       console.log(formatCalendars(result, format));
     }));
@@ -29,9 +26,7 @@ export function createCalendarEventsCommand(): Command {
 
   command.action(
     withExit(async (entityId: string, options: { start: string; end: string }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       const result = await client.getCalendarEvents(
         entityId,
@@ -53,9 +48,7 @@ export function createCameraCommand(): Command {
 
   command.action(
     withExit(async (entityId: string, options: { output?: string }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       const buffer = await client.getCameraImage(entityId);
 

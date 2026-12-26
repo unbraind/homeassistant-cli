@@ -2,10 +2,9 @@
  * Defines the input command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 type InputDomain = "input_boolean" | "input_text" | "input_number" | "input_select" | "input_datetime" | "input_button";
 
@@ -44,9 +43,7 @@ export function createInputCommand(): Command {
     reload?: boolean;
     count?: boolean;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.reload) {
       for (const domain of INPUT_DOMAINS) {

@@ -2,19 +2,17 @@
  * Defines the system command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient, SystemApiClient, HomeAssistantApiError } from "../api/index.js";
+import { SystemApiClient, HomeAssistantApiError } from "../api/index.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient, resolveCommandOptions } from "../utils/command-helpers.js";
 import type { HaState } from "../types/index.js";
 
 export function createRestartCommand(): Command {
   return new Command("restart")
     .description("Restart Home Assistant")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       await client.restartHomeAssistant();
       console.log(formatOutput({ status: "restarting", message: "Home Assistant is restarting" }, format));
@@ -25,9 +23,7 @@ export function createStopCommand(): Command {
   return new Command("stop")
     .description("Stop Home Assistant")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       await client.stopHomeAssistant();
       console.log(formatOutput({ status: "stopping", message: "Home Assistant is stopping" }, format));
@@ -39,9 +35,7 @@ export function createPersonsCommand(): Command {
     .description("List all persons (from entity states)")
     .option("--count", "Only return count")
     .action(withExit(async (options: { count?: boolean }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       const states = await client.getStates();
       const persons = states
@@ -67,9 +61,7 @@ export function createZonesCommand(): Command {
     .description("List all zones (from entity states)")
     .option("--count", "Only return count")
     .action(withExit(async (options: { count?: boolean }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       const states = await client.getStates();
       const zones = states
@@ -139,9 +131,7 @@ export function createBackupsCommand(): Command {
     password?: string;
     count?: boolean;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.create) {
       const data: Record<string, unknown> = { name: options.create };
@@ -205,9 +195,7 @@ export function createSystemLogCommand(): Command {
     level: string;
     logger: string;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.clear) {
       await client.callService("system_log", "clear", {});
@@ -248,9 +236,7 @@ export function createFrontendCommand(): Command {
     setTheme?: string;
     darkTheme?: string;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.reloadThemes) {
       await client.callService("frontend", "reload_themes", {});

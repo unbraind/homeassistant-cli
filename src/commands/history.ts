@@ -2,10 +2,9 @@
  * Defines the history command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/index.js";
 import { formatHistory, formatLogbook, formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createHistoryCommand(): Command {
   const command = new Command("history")
@@ -18,9 +17,7 @@ export function createHistoryCommand(): Command {
     .option("--significant-only", "Only significant changes", false);
 
   command.action(withExit(async (options, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const entities = options.entityId.split(",").map((e: string) => e.trim());
     const result = await client.getHistory({
@@ -45,9 +42,7 @@ export function createLogbookCommand(): Command {
     .option("--end-time <timestamp>", "End time (ISO format)");
 
   command.action(withExit(async (options, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const result = await client.getLogbook({
       entityId: options.entityId,
@@ -64,9 +59,7 @@ export function createErrorLogCommand(): Command {
   return new Command("error-log")
     .description("Get the Home Assistant error log")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.getErrorLog();
       console.log(formatOutput({ error_log: result }, format));
     }));

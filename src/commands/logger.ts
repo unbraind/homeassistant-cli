@@ -2,10 +2,9 @@
  * Defines the logger command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 const VALID_LEVELS = ["debug", "info", "warning", "error", "fatal", "critical"];
 
@@ -19,9 +18,7 @@ export function createLoggerCommand(): Command {
     setDefault?: string;
     set?: string[];
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.setDefault) {
       const level = options.setDefault.toLowerCase();

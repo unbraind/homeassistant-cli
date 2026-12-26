@@ -2,10 +2,9 @@
  * Defines the counter command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createCounterCommand(): Command {
   const command = new Command("counter")
@@ -27,9 +26,7 @@ export function createCounterCommand(): Command {
     count?: boolean;
     state?: string;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.increment) {
       await client.callService("counter", "increment", { entity_id: options.increment });

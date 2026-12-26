@@ -2,10 +2,9 @@
  * Defines the sensor command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createSensorCommand(): Command {
   const command = new Command("sensor")
@@ -25,9 +24,7 @@ export function createSensorCommand(): Command {
     below?: string;
     count?: boolean;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const states = await client.getStates();
     let sensors = states.filter(s => s.entity_id.startsWith("sensor."));
@@ -92,9 +89,7 @@ export function createBinarySensorCommand(): Command {
     state?: string;
     count?: boolean;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const states = await client.getStates();
     let sensors = states.filter(s => s.entity_id.startsWith("binary_sensor."));

@@ -1,0 +1,26 @@
+id: hac-clienthelper
+title: Open the REST client of a command in one shared helper
+description: "58 places in 36 command files repeated the same three lines to read the global options and create the REST client. They made up almost half of the duplicated lines. jscpd 5.4.4 put the total at 4.66 percent, above the limit of 4.47, which blocked the update in #125."
+type: Task
+status: closed
+priority: 2
+tags[2]: quality,refactor
+created_at: "2026-12-26T09:23:06.885Z"
+updated_at: "2026-12-26T09:23:21.949Z"
+deadline: "2026-12-31T00:00:00.000Z"
+closed_at: "2026-12-26T09:23:19.667Z"
+completed_at: "2026-12-26T09:23:19.667Z"
+author: claude-orchestrator
+estimated_minutes: 30
+acceptance_criteria: openCommandClient replaces all 58 places. Behavior is unchanged and all tests pass. The duplication limit drops from 4.47 to 2.5 percent. jscpd 5.4.4 passes.
+resolution: Added openCommandClient in src/utils/command-helpers.ts and one shared order for service listings.
+expected_result: jscpd 5.4.4 passes and commands behave as before.
+actual_result: "2.45 percent duplicated lines, 1507 of 1507 tests pass, and the built CLI starts and reports an unreachable server clearly."
+comments[1]{created_at,author,text}:
+  "2026-12-26T09:23:06.885Z",claude-orchestrator,Replaced mechanically; the type checker flagged the places that still need the configuration.
+files[1]{path,scope,note}:
+  src/utils/command-helpers.ts,project,openCommandClient
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  bun run test,project,600,claude-orchestrator,"2026-12-26T09:23:06.885Z",local_mutation,chore/reduce-duplication
+close_reason: "Done: openCommandClient replaces all 58 places, and both service listings share one order. jscpd 5.4.4 reports 2.45 percent instead of 4.66, the limit is 2.5. All 1507 tests, typecheck, lint, docstring and file size gates pass."
+body: "The helper lives in src/utils/command-helpers.ts and imports the client from src/api/index.js, which the command tests replace."

@@ -31,6 +31,11 @@ interface ServiceFieldDefinition {
   required?: boolean;
 }
 
+/** Orders rows by domain, then by service. */
+function byDomainAndService(a: { domain: string; service: string }, b: { domain: string; service: string }): number {
+  return a.domain === b.domain ? a.service.localeCompare(b.service) : a.domain.localeCompare(b.domain);
+}
+
 export function getServiceNames(services: HaServiceList): string[] {
   if (Array.isArray(services)) {
     return services;
@@ -103,12 +108,7 @@ export function normalizeServices(services: HaService[]): NormalizedServiceSchem
       });
     }
   }
-  return rows.sort((a, b) => {
-    if (a.domain === b.domain) {
-      return a.service.localeCompare(b.service);
-    }
-    return a.domain.localeCompare(b.domain);
-  });
+  return rows.sort(byDomainAndService);
 }
 
 export function validateServiceData(
@@ -184,10 +184,5 @@ export function flattenServices(services: HaService[]): FlattenedServiceSchema[]
     }
   }
 
-  return rows.sort((a, b) => {
-    if (a.domain === b.domain) {
-      return a.service.localeCompare(b.service);
-    }
-    return a.domain.localeCompare(b.domain);
-  });
+  return rows.sort(byDomainAndService);
 }

@@ -2,10 +2,9 @@
  * Defines the utility meter command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createUtilityMeterCommand(): Command {
   const command = new Command("utility-meter")
@@ -25,9 +24,7 @@ export function createUtilityMeterCommand(): Command {
     count?: boolean;
     state?: string;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.reset) {
       await client.callService("utility_meter", "reset", { entity_id: options.reset });
