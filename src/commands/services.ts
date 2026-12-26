@@ -3,10 +3,9 @@
  */
 import { Command } from "commander";
 import { readFile } from "node:fs/promises";
-import { HomeAssistantClient } from "../api/index.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export { createCallServiceCommand } from "./service-action.js";
 
@@ -18,9 +17,7 @@ export function createFireEventCommand(): Command {
 
   command.action(
     withExit(async (eventType: string, options: { data?: string }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       let eventData: Record<string, unknown> | undefined;
       if (options.data) {
@@ -43,9 +40,7 @@ export function createRenderTemplateCommand(): Command {
 
   command.action(
     withExit(async (templateArg: string, options: { file?: string }, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
 
       let template = templateArg;
       if (options.file) {
@@ -64,9 +59,7 @@ export function createCheckConfigCommand(): Command {
   return new Command("check-config")
     .description("Validate the Home Assistant configuration")
     .action(withExit(async (_options, cmd) => {
-      const globalOpts = cmd.optsWithGlobals();
-      const { config, format } = resolveCommandOptions(globalOpts);
-      const client = new HomeAssistantClient(config);
+      const { client, format } = openCommandClient(cmd);
       const result = await client.checkConfig();
       console.log(formatOutput(result, format));
     }));
@@ -79,9 +72,7 @@ export function createHandleIntentCommand(): Command {
     .option("-d, --data <json>", "JSON intent data");
 
   command.action(withExit(async (name: string, options: { data?: string }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     let data: Record<string, unknown> | undefined;
     if (options.data) {

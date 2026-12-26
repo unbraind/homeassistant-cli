@@ -2,10 +2,9 @@
  * Defines the number command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createNumberCommand(): Command {
   const command = new Command("number")
@@ -21,9 +20,7 @@ export function createNumberCommand(): Command {
     count?: boolean;
     state?: string;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.entityId && options.set !== undefined) {
       await client.callService("number", "set_value", {

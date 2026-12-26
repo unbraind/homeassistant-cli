@@ -2,10 +2,9 @@
  * Defines the switch command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createSwitchCommand(): Command {
   const command = new Command("switch")
@@ -23,9 +22,7 @@ export function createSwitchCommand(): Command {
     count?: boolean;
     state?: string;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     if (options.on) {
       await client.callService("switch", "turn_on", { entity_id: options.on });

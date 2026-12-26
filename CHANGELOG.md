@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Changed
+
+- Open the REST client of a command in one shared helper ([hac-clienthelper](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/tasks/hac-clienthelper.toon))
+
 ## 2026.12.26 - 2026-12-26
 
 ### Dependencies

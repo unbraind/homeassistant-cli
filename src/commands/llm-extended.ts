@@ -8,7 +8,7 @@ import { withExit } from "../utils/exit.js";
 import type { HaState, HaService } from "../types/index.js";
 import { getServiceNames } from "../utils/services.js";
 import { getOutputContractsPayload } from "./schema-output-contracts.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient, resolveCommandOptions } from "../utils/command-helpers.js";
 
 export function createSchemaCommand(): Command {
   const command = new Command("schema")
@@ -186,9 +186,7 @@ export function createActionCommand(): Command {
     .option("--dry-run", "Show what would be done without executing");
 
   command.action(withExit(async (intent: string, options: { dryRun?: boolean }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const states = await client.getStates();
 

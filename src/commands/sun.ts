@@ -2,19 +2,16 @@
  * Defines the sun command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createSunCommand(): Command {
   const command = new Command("sun")
     .description("Get sun/solar position and schedule (sunrise, sunset, elevation, azimuth)");
 
   command.action(withExit(async (_options: Record<string, unknown>, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const states = await client.getStates();
     const sun = states.find(s => s.entity_id === "sun.sun");

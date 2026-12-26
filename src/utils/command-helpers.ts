@@ -2,6 +2,7 @@
  * Provides shared command helpers behavior for the Home Assistant CLI runtime.
  */
 import type { Command } from "commander";
+import { HomeAssistantClient } from "../api/index.js";
 import { HomeAssistantWebSocketClient } from "../api/websocket.js";
 import { getConfig } from "../config/index.js";
 import { formatOutput } from "../formatters/index.js";
@@ -30,6 +31,12 @@ export type BoundedListOptions = {
 export function resolveCommandOptions(options: GlobalOptions): { config: Config; format: OutputFormat } {
   const config = getConfig(options);
   return { config, format: config.outputFormat };
+}
+
+/** Resolves the global options of a running command and opens a REST client with them. */
+export function openCommandClient(command: Command): { client: HomeAssistantClient; config: Config; format: OutputFormat } {
+  const { config, format } = resolveCommandOptions(command.optsWithGlobals());
+  return { client: new HomeAssistantClient(config), config, format };
 }
 
 /**

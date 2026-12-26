@@ -2,10 +2,9 @@
  * Defines the device tracker command surface, options, help, and output behavior.
  */
 import { Command } from "commander";
-import { HomeAssistantClient } from "../api/client.js";
 import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
-import { resolveCommandOptions } from "../utils/command-helpers.js";
+import { openCommandClient } from "../utils/command-helpers.js";
 
 export function createDeviceTrackerCommand(): Command {
   const command = new Command("device-tracker")
@@ -23,9 +22,7 @@ export function createDeviceTrackerCommand(): Command {
     away?: boolean;
     count?: boolean;
   }, cmd) => {
-    const globalOpts = cmd.optsWithGlobals();
-    const { config, format } = resolveCommandOptions(globalOpts);
-    const client = new HomeAssistantClient(config);
+    const { client, format } = openCommandClient(cmd);
 
     const states = await client.getStates();
     let trackers = states.filter(s => s.entity_id.startsWith("device_tracker."));
