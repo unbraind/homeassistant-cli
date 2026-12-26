@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026.12.26 - 2026-12-26
+
+### Dependencies
+
+- Bump ws ([#124](https://github.com/unbraind/homeassistant-cli/pull/124))
+
 ## 2026.12.19 - 2026-12-19
 
 ### Fixed
