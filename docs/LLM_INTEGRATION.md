@@ -506,6 +506,9 @@ hassio notifications --list
 
 # Dismiss notification
 hassio notifications -d notification_id
+
+# Ask on a phone and wait for the answer (exit code 6: nobody answered in time)
+hassio notify mobile_app_phone -m "Merge now?" --button Yes --button No --reply --wait 20m
 ```
 
 ## Agent Workflow Examples

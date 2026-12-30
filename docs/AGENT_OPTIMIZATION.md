@@ -541,6 +541,7 @@ hassio invalid-command 2>&1
 - `3` - Connection error
 - `4` - Authentication error
 - `5` - Read-only mode violation
+- `6` - No answer in time (`notify --wait`)
 
 ## Workflow Examples
 
@@ -588,6 +589,22 @@ hassio discover --unavailable >> /tmp/ha-health.txt
 # Send notification
 hassio notify email -m "Daily health check" -t "HA Health Report" \
   -d "$(cat /tmp/ha-health.txt)"
+```
+
+### 4. Ask Before Acting
+
+```bash
+#!/bin/bash
+# Ask on the phone and act only on a clear yes
+
+ANSWER=$(hassio notify mobile_app_phone -m "Turn off the heating?" \
+  --button Yes --button No --reply --wait 20m --format json)
+
+case $? in
+  0) if [ "$(echo "$ANSWER" | jq -r .answer)" = "Yes" ]; then hassio call-service climate turn_off -e climate.living_room; fi ;;
+  6) echo "Nobody answered" ;;
+  *) echo "It is unknown whether somebody answered" >&2 ;;
+esac
 ```
 
 ## Integration with LLMs

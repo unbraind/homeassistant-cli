@@ -1009,6 +1009,9 @@ Options:
   -t, --title <title>        Notification title
   --target <target>          Notification target (comma-separated); services only
   -d, --data <json>          Additional data as JSON string; services only
+  --button <label>           Add a button (repeatable); services of the Companion app only
+  --reply [label]            Add a button that opens a text field (label: Reply); services of the Companion app only
+  --wait <duration>          Wait for the answer to --button or --reply, e.g. 90s, 20m or 1h
   --list                     List the notify entities and services
 
 # Examples
@@ -1017,6 +1020,37 @@ hassio notify notify.phone -m "Front door opened"
 hassio notify email -m "Alert!" -t "Warning" --target "user@example.com"
 hassio notify mobile_app_phone -m "Test" -d '{"sound":"default"}'
 ```
+
+##### Ask a question
+
+With `--button` and `--reply` a notification of the Companion app becomes a question. `--wait` waits for the answer.
+
+```bash
+hassio notify mobile_app_phone --title "Release" -m "Merge now?" --button Yes --button No --reply --wait 20m -f json
+```
+
+| Outcome | Output | Exit code |
+|---------|--------|-----------|
+| Button pressed | `{"sent":true,"service":"notify.mobile_app_phone","answered":true,"answer":"Yes","reply_text":null}` | 0 |
+| Text typed | `{"sent":true,"service":"notify.mobile_app_phone","answered":true,"answer":"Reply","reply_text":"Tomorrow"}` | 0 |
+| No answer in time | `{"sent":true,"service":"notify.mobile_app_phone","answered":false,"answer":null,"reply_text":null}` | 6 |
+| Connection lost while waiting | Error on stderr, no output: an answer may have been missed | 1 |
+| Ctrl+C or SIGTERM | Message on stderr, no output | 130 or 143 |
+
+- `answer` is the label of the button that was pressed, also for a text reply. The typed text is in `reply_text`.
+- The question is sent once Home Assistant has confirmed the event subscription, so a quick answer is not lost.
+- Every question has its own random id. Answers to other questions are ignored.
+- After the result is printed, the question is cleared from the phone. If that fails, a warning goes to stderr and the
+  result and exit code stay. A lost connection, Ctrl+C and SIGTERM clear it as well.
+- Android shows at most three buttons, and `--reply` is one of them. More are refused, because the CLI cannot see
+  which phone it writes to.
+- Without `--wait` the question is only sent. The output then has the `tag` and the `actions`, so that an automation
+  or `hassio ws subscribe -e mobile_app_notification_action` can match the answer.
+- `--wait` needs the token of an administrator, because Home Assistant lets only administrators listen to this event.
+- Notify entities take no buttons. Use the notify service of the phone, such as `mobile_app_phone`.
+- `--data` can add other Companion app options, but not `actions` or `tag`. With `--wait`, `sticky` is set to keep the
+  question on an Android phone when it is tapped beside the buttons; `--data` can change it.
+- `--read-only` refuses a question like every other notification.
 
 ## System Commands
 
@@ -2031,6 +2065,8 @@ hassio event -e event.hue_button_1      # Get specific event entity
 |------|---------|
 | 0 | Success |
 | 1 | Error (configuration, API, etc.) |
+| 6 | `notify --wait`: no answer in time |
+| 130, 143 | `notify --wait`: ended by Ctrl+C or SIGTERM after the question was sent |
 
 ## Error Handling
 

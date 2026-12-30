@@ -262,6 +262,20 @@ hassio logbook
 hassio error-log
 ```
 
+### Notifications
+
+```bash
+# Send a notification, or list what can receive one
+hassio notify mobile_app_phone -m "Front door opened"
+hassio notify --list
+
+# Ask a question on a phone and wait for the button or the typed text
+hassio notify mobile_app_phone -m "Merge now?" --button Yes --button No --reply --wait 20m
+```
+
+With `--wait` the output has `answered`, `answer` and `reply_text`. Exit code 6 means that nobody answered in time;
+see [the API reference](./docs/API.md#ask-a-question) for all outcomes.
+
 ### Configuration
 
 ```bash
