@@ -1,0 +1,23 @@
+id: hac-notify-entities
+title: Send to notify entities and list what can receive a notification
+description: hassio notify only calls the older services with one name per device. Notify entities need notify.send_message. GitHub issue 131.
+type: Issue
+status: closed
+priority: 1
+tags[1]: "gh:unbraind/homeassistant-cli#131"
+created_at: "2026-12-30T09:21:05.620Z"
+updated_at: "2026-12-30T09:22:06.182Z"
+closed_at: "2026-12-30T09:22:06.156Z"
+completed_at: "2026-12-30T09:22:06.156Z"
+author: claude-orchestrator
+acceptance_criteria: "notify takes an entity, refuses options that belong to services, reports an unknown entity as an error, lists entities and services, and names the entity when a service is refused"
+resolution: "notify takes a notify entity and sends through notify.send_message, checks that the entity exists, and lists entities and services"
+expected_result: Notify entities work and an unknown one is an error
+actual_result: 1520 tests pass with 100 percent coverage; the list and the unknown entity were checked read-only against a real Home Assistant
+files[4]{path,scope}:
+  docs/API.md,project
+  src/api/lists.ts,project
+  src/commands/notify.ts,project
+  tests/notify-command.test.ts,project
+close_reason: "Coverage 100 percent, list checked against a real Home Assistant"
+body: ""

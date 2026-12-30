@@ -993,24 +993,27 @@ hassio notifications --dismiss-all            # Dismiss all
 ```
 
 #### `notify`
-Send notifications through Home Assistant notify services.
+Send notifications to a notify entity or through one of the older notify services.
 
 ```bash
-hassio notify <service> -m <message> [options]
+hassio notify <target> -m <message> [options]
+hassio notify --list
 
 Arguments:
-  <service>                  Notification service (e.g., 'mobile_app_phone', 'email')
+  <target>                   Notify entity (e.g., 'notify.phone') or service (e.g., 'mobile_app_phone', 'email')
 
-Required:
+Required for sending:
   -m, --message <message>    Notification message
 
 Options:
   -t, --title <title>        Notification title
-  --target <target>          Notification target (comma-separated)
-  -d, --data <json>          Additional data as JSON string
+  --target <target>          Notification target (comma-separated); services only
+  -d, --data <json>          Additional data as JSON string; services only
+  --list                     List the notify entities and services
 
 # Examples
-hassio notify mobile_app_phone -m "Front door opened"
+hassio notify --list
+hassio notify notify.phone -m "Front door opened"
 hassio notify email -m "Alert!" -t "Warning" --target "user@example.com"
 hassio notify mobile_app_phone -m "Test" -d '{"sound":"default"}'
 ```

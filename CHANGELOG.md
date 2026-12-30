@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Send to notify entities and list what can receive a notification ([hac-notify-entities](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-notify-entities.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Changed

@@ -7,48 +7,88 @@ import { formatOutput } from "../formatters/index.js";
 import { withExit } from "../utils/exit.js";
 import { resolveCommandOptions } from "../utils/command-helpers.js";
 
+/** Options of `hassio notify` as commander hands them over. */
+interface NotifyOptions {
+  message?: string;
+  title?: string;
+  target?: string;
+  data?: string;
+  list?: boolean;
+}
+
+/** Print why the call is wrong and stop. */
+function refuse(reason: string): void {
+  console.error(`ERROR: ${reason}`);
+  process.exit(1);
+}
+
+/** Send to a notify entity. An unknown one is an error, because Home Assistant accepts the call and sends nothing. */
+async function sendToEntity(client: ListsApiClient, entityId: string, message: string, title: string | undefined): Promise<void> {
+  await client.getState(entityId);
+  await client.sendEntityNotification(entityId, message, title);
+}
+
+/** After a refused service call, name the notify entity of the same device or the way to find one. */
+async function suggestEntity(client: ListsApiClient, service: string): Promise<void> {
+  const { entities } = await client.getNotifyTargets();
+  if (entities.length === 0) return;
+  const same = `notify.${service.replace(/^mobile_app_/, "")}`;
+  console.error(entities.includes(same)
+    ? `HINT: the service notify.${service} failed. Try its notify entity: hassio notify ${same} -m <message>`
+    : `HINT: the service notify.${service} failed. Home Assistant also has notify entities: hassio notify --list`);
+}
+
+/** Build `hassio notify`, which sends to a notify entity or to one of the older services and lists both. */
 export function createNotifyCommand(): Command {
   const command = new Command("notify")
     .description("Send notifications through Home Assistant")
-    .argument("<service>", "Notification service (e.g., 'mobile_app_phone', 'email')")
-    .requiredOption("-m, --message <message>", "Notification message")
+    .argument("[target]", "Notify entity (e.g., 'notify.phone') or service (e.g., 'mobile_app_phone', 'email')")
+    .option("-m, --message <message>", "Notification message")
     .option("-t, --title <title>", "Notification title")
-    .option("--target <target>", "Notification target (can be comma-separated)")
-    .option("-d, --data <json>", "Additional data as JSON string")
-    .action(withExit(async (service: string, options: {
-      message: string;
-      title?: string;
-      target?: string;
-      data?: string;
-    }, cmd) => {
+    .option("--target <target>", "Notification target (can be comma-separated); services only")
+    .option("-d, --data <json>", "Additional data as JSON string; services only")
+    .option("--list", "List the notify entities and services")
+    .action(withExit(async (service: string | undefined, options: NotifyOptions, cmd) => {
       const globalOpts = cmd.optsWithGlobals();
       const { config, format } = resolveCommandOptions(globalOpts);
       const client = new ListsApiClient(config);
 
+      if (options.list) {
+        console.log(formatOutput(await client.getNotifyTargets(), format));
+        return;
+      }
+      if (!service) return refuse("Name a notify entity or service. List them with: hassio notify --list");
+      if (!options.message) return refuse("required option '-m, --message <message>' not specified");
+
+      if (service.startsWith("notify.")) {
+        if (options.target !== undefined || options.data !== undefined) {
+          return refuse("--target and --data belong to notify services. A notify entity takes only a message and a title");
+        }
+        await sendToEntity(client, service, options.message, options.title);
+        console.log(formatOutput({ sent: true, entity_id: service, message: options.message }, format));
+        return;
+      }
+
       let parsedData: Record<string, unknown> | undefined;
       if (options.data) {
         try {
-          parsedData = JSON.parse(options.data);
+          parsedData = JSON.parse(options.data) as Record<string, unknown>;
         } catch {
-          console.error("ERROR: Invalid JSON in --data");
-          process.exit(1);
+          return refuse("Invalid JSON in --data");
         }
       }
-
-      const target = options.target?.split(",").map(t => t.trim());
-      
       const notifOptions: { title?: string; target?: string | string[]; data?: Record<string, unknown> } = {};
       if (options.title) notifOptions.title = options.title;
-      if (target) notifOptions.target = target;
+      if (options.target) notifOptions.target = options.target.split(",").map((name) => name.trim());
       if (parsedData) notifOptions.data = parsedData;
-      
-      await client.sendNotification(service, options.message, notifOptions);
 
-      console.log(formatOutput({ 
-        sent: true, 
-        service: `notify.${service}`,
-        message: options.message 
-      }, format));
+      try {
+        await client.sendNotification(service, options.message, notifOptions);
+      } catch (error) {
+        await suggestEntity(client, service).catch(() => undefined);
+        throw error;
+      }
+      console.log(formatOutput({ sent: true, service: `notify.${service}`, message: options.message }, format));
     }));
 
   return command;
