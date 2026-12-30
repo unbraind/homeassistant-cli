@@ -5,10 +5,17 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const tagIndex = process.argv.indexOf("--tag");
-const tag = tagIndex >= 0 ? process.argv[tagIndex + 1] : null;
-if (!tag?.startsWith("v")) {
-  console.error("Usage: node scripts/release/verify-published.mjs --tag vYYYY.M.D[-N]");
+/** Read the value that follows an option. */
+function option(name) {
+  const index = process.argv.indexOf(name);
+  return index >= 0 ? process.argv[index + 1] : undefined;
+}
+
+const tag = option("--tag");
+// npm accepts a version and processes it for several minutes before anybody can install it.
+const waitSeconds = Number(option("--wait-seconds") ?? 900);
+if (!tag?.startsWith("v") || !(waitSeconds >= 0)) {
+  console.error("Usage: node scripts/release/verify-published.mjs --tag vYYYY.M.D[-N] [--wait-seconds N]");
   process.exit(2);
 }
 
@@ -24,10 +31,13 @@ function run(command, args, cwd, capture = false) {
   return (result.stdout ?? "").trim();
 }
 
+/** Wait until the registry serves the version. */
 function waitForRegistry() {
   const sleepState = new Int32Array(new SharedArrayBuffer(4));
-  for (let attempt = 1; attempt <= 24; attempt += 1) {
-    const result = spawnSync("npm", ["view", `${packageName}@${version}`, "version", "--json"], { encoding: "utf8" });
+  const deadline = Date.now() + waitSeconds * 1000;
+  for (;;) {
+    // --prefer-online asks the registry again instead of repeating an answer from the cache.
+    const result = spawnSync("npm", ["view", `${packageName}@${version}`, "version", "--json", "--prefer-online"], { encoding: "utf8" });
     if (result.status === 0) {
       try {
         if (JSON.parse(result.stdout) === version) return;
@@ -35,9 +45,11 @@ function waitForRegistry() {
         // Registry error pages and transient empty responses are retried below.
       }
     }
-    if (attempt < 24) Atomics.wait(sleepState, 0, 0, 5000);
+    if (Date.now() >= deadline) break;
+    Atomics.wait(sleepState, 0, 0, 10_000);
   }
-  throw new Error(`${packageName}@${version} did not become visible on the npm registry.`);
+  throw new Error(`${packageName}@${version} is not visible on the npm registry after ${waitSeconds} seconds. `
+    + "If npm accepted it, run the failed job again later: a version that exists is not published twice.");
 }
 
 function main() {

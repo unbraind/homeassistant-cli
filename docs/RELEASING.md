@@ -53,7 +53,7 @@ The tag-driven `.github/workflows/publish.yml` therefore:
 2. checks that the tag, `package.json`, and Commander version match;
 3. runs release verification, generated-changelog verification, and packed `npx`/`bunx` smoke tests;
 4. publishes once to npm with GitHub provenance (or safely skips an already published version);
-5. waits for registry visibility and installs the exact version in separate npm and Bun temporary projects;
+5. waits up to 15 minutes for registry visibility and installs the exact version in separate npm and Bun temporary projects;
 6. verifies `npx homeassistant-cli --version` and `bunx homeassistant-cli --version` both return the tag version;
 7. creates the GitHub release only after those checks pass.
 
