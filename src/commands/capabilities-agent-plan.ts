@@ -63,7 +63,7 @@ export function buildAgentPlan(report: CapabilityReportSnapshot): AgentPlan {
   }
 
   if (report.capabilities.tts.status === "available") {
-    recommendedCommands.push("hassio tts engines --format json");
+    recommendedCommands.push("hassio tts --engines --format json");
   }
 
   if (report.capabilities.supervisor.status !== "available") {

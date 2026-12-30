@@ -2,6 +2,7 @@
  * Reads one authentication frame and cleans up bounded handshake listeners.
  */
 import type WebSocket from "ws";
+import { describeError } from "../utils/describe-error.js";
 
 const HANDSHAKE_TIMEOUT = "WebSocket handshake timed out";
 
@@ -19,9 +20,11 @@ export async function waitForWebSocketMessage<T>(socket: WebSocket | null, timeo
     };
     const onError = (error: Error) => { cleanup(); reject(error); };
     // The WebSocket transport's opening timer can fire before the authentication timer.
-    const onSocketError = (error: Error) => onError(error.message === "Opening handshake has timed out"
-      ? new Error(HANDSHAKE_TIMEOUT, { cause: error })
-      : error);
+    const onSocketError = (error: unknown) => {
+      const reason = describeError(error);
+      if (reason === "Opening handshake has timed out") onError(new Error(HANDSHAKE_TIMEOUT, { cause: error }));
+      else onError(error instanceof Error && error.message ? error : new Error(reason, { cause: error }));
+    };
     const onAbort = () => onError(signal!.reason as Error);
     const onClose = () => onError(new Error("WebSocket closed during authentication"));
     const onMessage = (raw: WebSocket.RawData) => {

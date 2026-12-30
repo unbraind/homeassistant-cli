@@ -118,6 +118,7 @@ import {
 import { createInspectCommand, createSummaryCommand } from "./commands/inspect.js";
 import { attachGlobalFlagsHelp } from "./utils/command-helpers.js";
 import { maybePromptToStarRepo } from "./utils/github-star.js";
+import { describeError } from "./utils/describe-error.js";
 
 /** Build a fresh Commander program for embedding, testing, or CLI execution. */
 export function createProgram(): Command {
@@ -297,7 +298,7 @@ export async function runCli(argv: string[] = process.argv): Promise<void> {
 
 /** Render an uncaught CLI failure consistently and select the failing exit status. */
 export function reportCliError(error: unknown): void {
-  console.error("Error:", error instanceof Error ? error.message : String(error));
+  console.error("Error:", describeError(error));
   process.exit(1);
 }
 

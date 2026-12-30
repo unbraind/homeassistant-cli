@@ -35,7 +35,7 @@ describe("capability planning utilities", () => {
       "hassio ws entity-sources --count",
       "hassio config-entries --count --format json",
       "hassio ask \"<question>\" --format json",
-      "hassio tts engines --format json",
+      "hassio tts --engines --format json",
       "hassio supervisor addons --list --format json",
     ]));
     expect(plan.avoid_commands).toEqual([]);
