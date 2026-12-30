@@ -18,7 +18,7 @@
         "@types/node": "^22.20.1",
         "@types/proxy-from-env": "^1.0.4",
         "@types/ws": "^8.18.1",
-        "@unbrained/pm-cli": "2026.12.23",
+        "@unbrained/pm-cli": "2026.12.30",
         "@vitest/coverage-v8": "^5.1.2",
         "eslint": "^10.17.0",
         "eslint-plugin-jsdoc": "65.9.2",
@@ -241,7 +241,7 @@
 
     "@typescript-eslint/visitor-keys": ["@typescript-eslint/visitor-keys@8.77.0", "", { "dependencies": { "@typescript-eslint/types": "8.77.0", "eslint-visitor-keys": "^5.0.0" } }, "sha512-e9PamQeZQ8a69fJwJ4jX18GIGFUgnax2uKBVWJlXznN7wJI8crevWDo3hKIDE5Yw9MAwlb7ICG/uV3DAq4EfsQ=="],
 
-    "@unbrained/pm-cli": ["@unbrained/pm-cli@2026.12.23", "", { "dependencies": { "@opentelemetry/api": "1.9.1", "@opentelemetry/core": "2.12.1", "@opentelemetry/sdk-trace-base": "2.12.1", "@sentry/node": "10.78.1", "@toon-format/toon": "^4.4.0", "commander": "^15.1.0", "fast-json-patch": "^3.1.2", "npm-package-arg": "^13.0.2", "semver": "7.8.6", "tar": "8.1.9", "yaml": "^2.9.1" }, "peerDependencies": { "@types/node": "^22 || ^24 || ^26" }, "optionalPeers": ["@types/node"], "bin": { "pm": "dist/cli.js", "pm-cli": "dist/cli.js", "pm-mcp": "dist/mcp/server.js", "pm-mcp-http": "dist/mcp/http-server.js" } }, "sha512-0tUec4gWOSfGFsyVPLbTuj2OoOGYSEOS1v4nmGjldweqCMdypF8QqTa7GdkKo+ngl+ox6CMTr35eNCPszY8kNg=="],
+    "@unbrained/pm-cli": ["@unbrained/pm-cli@2026.12.30", "", { "dependencies": { "@opentelemetry/api": "1.9.1", "@opentelemetry/core": "2.12.1", "@opentelemetry/sdk-trace-base": "2.12.1", "@sentry/node": "10.78.2", "@toon-format/toon": "^4.4.0", "commander": "^15.1.0", "fast-json-patch": "^3.2.0", "npm-package-arg": "^13.0.2", "semver": "7.8.6", "tar": "8.2.3", "yaml": "^2.9.1" }, "peerDependencies": { "@types/node": "^22 || ^24 || ^26" }, "optionalPeers": ["@types/node"], "bin": { "pm": "dist/cli.js", "pm-cli": "dist/cli.js", "pm-mcp": "dist/mcp/server.js", "pm-mcp-http": "dist/mcp/http-server.js" } }, "sha512-DMhQCfJVIpC/F9jUMIm3iiSLCubwSY1kf9gw9v3zsOsWtluceQzbDGih3uRufe8q7GNaxzbU8xq9JuCFVQKpxg=="],
 
     "@vitest/coverage-v8": ["@vitest/coverage-v8@5.1.2", "", { "dependencies": { "@bcoe/v8-coverage": "^1.0.2", "@vitest/istanbul-lib-coverage": "^2.1.1", "@vitest/istanbul-lib-report": "^2.1.1", "ast-v8-to-istanbul": "^1.0.8", "magicast": "^0.5.5", "obug": "^3.0.0", "std-env": "^4.3.0", "tinyrainbow": "^3.2.0" }, "peerDependencies": { "@vitest/browser": "5.1.2", "vitest": "5.1.2" }, "optionalPeers": ["@vitest/browser"] }, "sha512-VG0JLv0T4kr1fR6QAfe8PTou+Frc4t0u4j+oKgDH3djJpFawzBfGyX14/z56NXoCTNem3OEphzCJhc4DkE62xQ=="],
 
@@ -579,15 +579,15 @@
 
     "@unbrained/pm-cli/@sentry/conventions": ["@sentry/conventions@0.16.0", "", {}, "sha512-fO9PLmHdVURcSPUpWCItWAtgKiMwGdJHbovoSEyLplX5sxs2ugvI4CBPTrkkgqhObnZOD0CnWBKDzSVQYBKEyQ=="],
 
-    "@unbrained/pm-cli/@sentry/core": ["@sentry/core@10.78.1", "", { "dependencies": { "@sentry/conventions": "^0.16.0" } }, "sha512-yFWh6MbhexgmQHSib7ciF00nUxXPpoyfbmEee9ptuVFeVLGJbkvi1P735jyAtGEIN9U5xyTJskrCKDDLR34hCA=="],
+    "@unbrained/pm-cli/@sentry/core": ["@sentry/core@10.78.2", "", { "dependencies": { "@sentry/conventions": "^0.16.0" } }, "sha512-UPFVVa58zPFkvKgjW/GfE1oEHLKyp+BX2O61nD3TCr/JJXkjcZjYGrWE6ukhenyiA0OjhXL5zh9rZ/Nrpnom5g=="],
 
-    "@unbrained/pm-cli/@sentry/node": ["@sentry/node@10.78.1", "", { "dependencies": { "@opentelemetry/api": ">=1.9.1 <1.10.0", "@opentelemetry/instrumentation": "^0.220.0", "@opentelemetry/sdk-trace-base": "^2.9.0", "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.1", "@sentry/node-core": "10.78.1", "@sentry/opentelemetry": "10.78.1", "@sentry/server-utils": "10.78.1", "import-in-the-middle": "^3.0.0" }, "bundled": true }, "sha512-x0Og+Jv27vx3OuPlS0H+OOm5+wxO8Ks+KfNCsb/cSWka4cnn/shs5agX6fuja3q1pzhxOn5dKqgM9fymT13Stw=="],
+    "@unbrained/pm-cli/@sentry/node": ["@sentry/node@10.78.2", "", { "dependencies": { "@opentelemetry/api": ">=1.9.1 <1.10.0", "@opentelemetry/instrumentation": "^0.220.0", "@opentelemetry/sdk-trace-base": "^2.9.0", "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.2", "@sentry/node-core": "10.78.2", "@sentry/opentelemetry": "10.78.2", "@sentry/server-utils": "10.78.2", "import-in-the-middle": "^3.0.0" }, "bundled": true }, "sha512-nud3fyekYCntS6sdMHgheN8rmAvQmlTqw5uEKc1J52euGdKpUlkHbALear/tl8wX14OGHGOlp8bCEPvtYbqs1A=="],
 
-    "@unbrained/pm-cli/@sentry/node-core": ["@sentry/node-core@10.78.1", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.1", "@sentry/opentelemetry": "10.78.1", "import-in-the-middle": "^3.0.0" }, "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <1.10.0", "@opentelemetry/core": "^1.30.1 || ^2.1.0", "@opentelemetry/exporter-trace-otlp-http": ">=0.57.0 <0.300.0", "@opentelemetry/instrumentation": ">=0.57.1 <0.300.0", "@opentelemetry/sdk-trace-base": "^1.30.1 || ^2.1.0" }, "optionalPeers": ["@opentelemetry/api", "@opentelemetry/core", "@opentelemetry/exporter-trace-otlp-http", "@opentelemetry/instrumentation", "@opentelemetry/sdk-trace-base"] }, "sha512-evILEAx9axkcm78wS7thATuSWQEVbOgSy1V0X+4iILHAqzrnTAC1dm9HoPvC90TeOw8H87/XmKD2sG5+o5/Szw=="],
+    "@unbrained/pm-cli/@sentry/node-core": ["@sentry/node-core@10.78.2", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.2", "@sentry/opentelemetry": "10.78.2", "import-in-the-middle": "^3.0.0" }, "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <1.10.0", "@opentelemetry/core": "^1.30.1 || ^2.1.0", "@opentelemetry/exporter-trace-otlp-http": ">=0.57.0 <0.300.0", "@opentelemetry/instrumentation": ">=0.57.1 <0.300.0", "@opentelemetry/sdk-trace-base": "^1.30.1 || ^2.1.0" }, "optionalPeers": ["@opentelemetry/api", "@opentelemetry/core", "@opentelemetry/exporter-trace-otlp-http", "@opentelemetry/instrumentation", "@opentelemetry/sdk-trace-base"] }, "sha512-6lJP3/t1bysvVv3oYzV7km6fPUoiMHS7vFwUmTfQDWuFB9VrewO/cQ0QzZvFRmrIqAWqKhf1nzEYl2K/0QylUw=="],
 
-    "@unbrained/pm-cli/@sentry/opentelemetry": ["@sentry/opentelemetry@10.78.1", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.1" }, "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <1.10.0", "@opentelemetry/core": "^1.30.1 || ^2.1.0", "@opentelemetry/sdk-trace-base": "^1.30.1 || ^2.1.0" } }, "sha512-yx326o7MyQwTawQdhDP9mFCvpCGIxb5Tmsi/xAQFenY5aV8Bs73W5dva0ImM1EN0BLOW7411TOWQKsU2xTbYcQ=="],
+    "@unbrained/pm-cli/@sentry/opentelemetry": ["@sentry/opentelemetry@10.78.2", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.2" }, "peerDependencies": { "@opentelemetry/api": ">=1.9.0 <1.10.0", "@opentelemetry/core": "^1.30.1 || ^2.1.0", "@opentelemetry/sdk-trace-base": "^1.30.1 || ^2.1.0" } }, "sha512-d+dP6DwzHbdCLmRI6zI0dhebxwd19/DKjmDFnxevoVimwgHQ6oaJHY4INmISXbt7vTszkLuZqwKC8jVpxCWF+A=="],
 
-    "@unbrained/pm-cli/@sentry/server-utils": ["@sentry/server-utils@10.78.1", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.1" } }, "sha512-Ibz0nJVnZq0wn9npUXv+wh8f4h7s2ri6fWDMTFw9cTHuld7R0sa4kIWpezblrhGW1DVeLHuddi10RYAfFQ3UKw=="],
+    "@unbrained/pm-cli/@sentry/server-utils": ["@sentry/server-utils@10.78.2", "", { "dependencies": { "@sentry/conventions": "^0.16.0", "@sentry/core": "10.78.2" } }, "sha512-t8wL1mc2AmVDYTlkhV8czqn/bENJy8WWGFsXAijXynYTF145b/dTeAoqXILMmPbdstJPMo+uEwNjenIfRyulkQ=="],
 
     "@unbrained/pm-cli/@toon-format/toon": ["@toon-format/toon@4.4.0", "", { "bundled": true }, "sha512-A6UcsVoWbNdhdLNhJbe6JpRlocmf/DZGG57fur3bd8oQtsjBaKWo2hHbOU2zTuy+byUmLIOyP1xJeitopCZzpQ=="],
 
@@ -599,7 +599,7 @@
 
     "@unbrained/pm-cli/es-module-lexer": ["es-module-lexer@2.3.1", "", {}, "sha512-shc1dbU90Yl/xq1QrC7QRtfcwURZuVRfPhZbDoldJ1cn1gzDvBaBWlv0eFolj5+0znnPJz5TXLxsN77X/12KTA=="],
 
-    "@unbrained/pm-cli/fast-json-patch": ["fast-json-patch@3.1.4", "", { "bundled": true }, "sha512-aWC8uFmMVTw2hZTboSexWlTRAPtKDqOv+d4kGawLKdAhcyb6f8hom05bDTsURPRXBSyNfLb1EuIg2fEVqZGyvA=="],
+    "@unbrained/pm-cli/fast-json-patch": ["fast-json-patch@3.2.1", "", { "bundled": true }, "sha512-Brt3h3grOafqydLKpK7TClnIHFE9ScO0oLiaic+m3N+3eVDh5JVmpWgusp1HhDOx0P31SfCpXug0syv75zlzCQ=="],
 
     "@unbrained/pm-cli/hosted-git-info": ["hosted-git-info@9.0.3", "", { "dependencies": { "lru-cache": "^11.1.0" } }, "sha512-Hc+ghLoSt6QaYZUv0WBiIvmMDZuZZ7oaDvdH8MbfOO4lOsxdXLEvuC6ePoGs9H1X9oCLyq6+NVN0MKqD+ydxyg=="],
 
@@ -619,7 +619,7 @@
 
     "@unbrained/pm-cli/semver": ["semver@7.8.6", "", { "bundled": true, "bin": { "semver": "bin/semver.js" } }, "sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw=="],
 
-    "@unbrained/pm-cli/tar": ["tar@8.1.9", "", { "bundled": true }, "sha512-Plyss5boVYRxjz6MJKWsEvXdCsIHqIheY/E/ZqbNIbsPhh0IBIvfumnSHzjeZT3tNV3k5+37+YR5sGoFi9ZIBg=="],
+    "@unbrained/pm-cli/tar": ["tar@8.2.3", "", { "bundled": true }, "sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ=="],
 
     "@unbrained/pm-cli/validate-npm-package-name": ["validate-npm-package-name@7.0.2", "", {}, "sha512-hVDIBwsRruT73PbK7uP5ebUt+ezEtCmzZz3F59BSr2F6OVFnJ/6h8liuvdLrQ88Xmnk6/+xGGuq+pG9WwTuy3A=="],
 
