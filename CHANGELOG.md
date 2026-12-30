@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Options after a command are read as global options ([hac-option-clash](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-option-clash.toon))
 - An unreachable localhost prints an empty error message ([hac-empty-error](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-empty-error.toon))
 - Agent plan recommends a command that does not exist ([hac-plan-commands](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-plan-commands.toon))
 - Send to notify entities and list what can receive a notification ([hac-notify-entities](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-notify-entities.toon))
