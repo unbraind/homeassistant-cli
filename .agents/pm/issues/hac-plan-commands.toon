@@ -1,0 +1,21 @@
+id: hac-plan-commands
+title: Agent plan recommends a command that does not exist
+description: The plan names hassio tts engines. GitHub issue 132.
+type: Issue
+status: closed
+priority: 2
+tags[1]: "gh:unbraind/homeassistant-cli#132"
+created_at: "2026-12-30T09:26:50.580Z"
+updated_at: "2026-12-30T09:28:17.893Z"
+closed_at: "2026-12-30T09:28:17.867Z"
+completed_at: "2026-12-30T09:28:17.867Z"
+author: claude-orchestrator
+acceptance_criteria: "Every recommended command exists in the command tree, checked by a test"
+resolution: The plan names hassio tts --engines
+expected_result: Every recommended command exists
+actual_result: A test walks the command tree for every line of the plan and finds nothing unknown
+files[2]{path,scope}:
+  src/commands/capabilities-agent-plan.ts,project
+  tests/agent-plan-commands.test.ts,project
+close_reason: Checked against the real command tree
+body: ""
