@@ -1,0 +1,55 @@
+id: hac-github-debed4b1add3-127
+title: List TTS engines through the WebSocket API and report failed requests
+description: "GH issue #127: https://github.com/unbraind/homeassistant-cli/issues/127 · tts --engines always printed an empty list, because it requested a REST endpoint that Home Assistant does not have and hid the error."
+type: Issue
+status: closed
+priority: 2
+tags[3]: bug,"gh:unbraind/homeassistant-cli#127",tts
+created_at: "2026-12-30T08:53:05.487Z"
+updated_at: "2026-12-30T08:53:19.914Z"
+deadline: "2026-12-30T00:00:00.000Z"
+closed_at: "2026-12-30T08:53:19.100Z"
+completed_at: "2026-12-30T08:53:19.100Z"
+author: orchestrator
+estimated_minutes: 60
+acceptance_criteria: "tts --engines and --list-engines list the engines from the WebSocket command tts/engine/list, also in read-only mode; An unreachable or refusing server prints an error and exits with code 1; An empty list only appears when Home Assistant has no engines"
+parent: hac-4s9j
+severity: medium
+repro_steps: "Run hassio --read-only tts --engines against a Home Assistant with TTS engines, or against an unreachable address. Both print tts_engines: [] with exit code 0."
+resolution: The engine list comes from the WebSocket command tts/engine/list; failures reach the normal error output with exit code 1.
+expected_result: "The engines are listed, and a failed request is reported as an error."
+actual_result: tts --engines lists the engines in read-only mode; a refused token and an unreachable server print an error and exit with code 1.
+affected_version: 2026.12.27
+component: tts
+files[5]:
+  - path: src/api/tts.ts
+    scope: project
+    note: Engine list through tts/engine/list
+  - path: src/commands/tts.ts
+    scope: project
+    note: Failed requests are no longer hidden
+  - path: tests/tts.test.ts
+    scope: project
+  - path: tests/tts-command.test.ts
+    scope: project
+  - path: tests/tts-engines-e2e.test.ts
+    scope: project
+    note: Real CLI against a synthetic server
+tests[1]{command,scope,timeout_seconds,provenance{author,created_at,source_kind,source_ref}}:
+  npm test -- tests/tts.test.ts tests/tts-command.test.ts tests/tts-engines-e2e.test.ts,project,240,orchestrator,"2026-12-30T08:53:05.487Z",local_mutation,fix/tts-engine-list
+test_runs[1]:
+  - run_id: test-local-my9wdom1-gexbw6
+    kind: test
+    status: passed
+    started_at: "2026-12-30T08:53:07.716Z"
+    finished_at: "2026-12-30T08:53:11.257Z"
+    recorded_at: "2026-12-30T08:53:11.257Z"
+    passed: 1
+    failed: 0
+    skipped: 0
+    executions[1]{command,requested_pm_context_mode,pm_context_mode,workspace_context_mode,trust_reason}:
+      npm test -- tests/tts.test.ts tests/tts-command.test.ts tests/tts-engines-e2e.test.ts,schema,schema,source,local_source_ref
+docs[1]{path,scope,note}:
+  docs/API.md,project,tts --engines output and failure
+close_reason: "TtsApiClient.getTtsEngines reads tts/engine/list over the WebSocket API, and the tts command no longer catches its errors. With the previous sources 9 of the 22 TTS tests fail, with the fix all pass. Full suite: 1512 of 1512 tests, coverage 100/100/100/100."
+body: "Home Assistant core registers only POST /api/tts_get_url and GET /api/tts_proxy/{token} for TTS. The engine list exists only as the WebSocket command tts/engine/list, which returns { providers }. Engines that are entities have no name there; only legacy providers do."

@@ -1181,6 +1181,12 @@ hassio tts -m "Test" -e tts.cloud -l en
 hassio tts --clear-cache
 ```
 
+`--engines` reads the engines through the WebSocket command `tts/engine/list`
+and returns `{ tts_engines }`. Each row has `engine_id` and
+`supported_languages`; only legacy providers also have a `name`. An empty list
+means that Home Assistant has no engines. A failed request prints an error and
+exits with code 1.
+
 #### `say`
 Speak text through a media player (shortcut for TTS).
 

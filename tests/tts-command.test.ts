@@ -17,6 +17,15 @@ vi.mock("undici", () => ({
   request: vi.fn(),
 }));
 
+const mockCall = vi.fn();
+const mockClose = vi.fn();
+
+vi.mock("../src/api/websocket.js", () => ({
+  HomeAssistantWebSocketClient: vi.fn().mockImplementation(function () {
+    return { call: mockCall, close: mockClose };
+  }),
+}));
+
 import { request } from "undici";
 
 const mockRequest = request as ReturnType<typeof vi.fn>;
@@ -40,13 +49,15 @@ function captureLog(fn: () => Promise<void>): Promise<string> {
 }
 
 const engines = [
-  { engine_id: "tts.google_translate", name: "Google Translate", supported_languages: ["en", "de"] },
-  { engine_id: "tts.cloud", name: "Cloud TTS", supported_languages: ["en"] },
+  { engine_id: "tts.google_translate", supported_languages: ["en", "de"] },
+  { engine_id: "tts.cloud", supported_languages: ["en"] },
 ];
 
 describe("tts command", () => {
   beforeEach(() => {
     mockRequest.mockReset();
+    mockCall.mockReset();
+    mockClose.mockReset().mockResolvedValue(undefined);
     exitSpy.mockClear();
   });
 
@@ -54,38 +65,32 @@ describe("tts command", () => {
     vi.clearAllMocks();
   });
 
-  it("lists TTS engines with --engines flag", async () => {
-    mockRequest.mockResolvedValueOnce(mockResponse(engines));
-
-    const cmd = createTtsCommand();
+  it.each(["--engines", "--list-engines"])("lists TTS engines with %s", async (flag) => {
+    mockCall.mockResolvedValueOnce({ providers: engines });
     const result = await captureLog(() =>
-      cmd.parseAsync(["--engines"], { from: "user" })
+      createTtsCommand().parseAsync([flag], { from: "user" })
     );
-
-    expect(result).toContain("tts_engines");
-    expect(result).toContain("tts.google_translate");
+    expect(JSON.parse(result)).toEqual({ tts_engines: engines });
   });
 
-  it("lists TTS engines with --list-engines alias", async () => {
-    mockRequest.mockResolvedValueOnce(mockResponse(engines));
-
-    const cmd = createTtsCommand();
+  it("prints an empty list when Home Assistant has no TTS engines", async () => {
+    mockCall.mockResolvedValueOnce({ providers: [] });
     const result = await captureLog(() =>
-      cmd.parseAsync(["--list-engines"], { from: "user" })
+      createTtsCommand().parseAsync(["--engines"], { from: "user" })
     );
-
-    expect(result).toContain("tts_engines");
+    expect(JSON.parse(result)).toEqual({ tts_engines: [] });
   });
 
-  it("falls back gracefully when engines unavailable", async () => {
-    mockRequest.mockRejectedValueOnce(new Error("503 Unavailable"));
-
-    const cmd = createTtsCommand();
-    const result = await captureLog(() =>
-      cmd.parseAsync(["--engines"], { from: "user" })
-    );
-
-    expect(result).toContain("tts_engines");
+  it("fails without output when the engines cannot be read", async () => {
+    mockCall.mockRejectedValueOnce(new Error("connect ECONNREFUSED"));
+    const log = vi.spyOn(console, "log").mockImplementation(() => undefined);
+    try {
+      await expect(createTtsCommand().parseAsync(["--engines"], { from: "user" }))
+        .rejects.toThrow("connect ECONNREFUSED");
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it("clears TTS cache with --clear-cache", async () => {
