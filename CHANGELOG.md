@@ -8,7 +8,16 @@
 - An unreachable localhost prints an empty error message ([hac-empty-error](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-empty-error.toon))
 - Agent plan recommends a command that does not exist ([hac-plan-commands](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-plan-commands.toon))
 - Send to notify entities and list what can receive a notification ([hac-notify-entities](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-notify-entities.toon))
+- Speech commands send the speaker as the engine ([hac-tts-speaks](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-tts-speaks.toon))
 - List TTS engines through the WebSocket API and report failed requests ([hac-github-debed4b1add3-127](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-127.toon))
+
+### Other
+
+- Publish without an npm token ([hac-npm-without-token](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/tasks/hac-npm-without-token.toon))
+
+### Closed
+
+- Closed: Two advisories block the release ([hac-audit-1230](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-audit-1230.toon))
 
 ## 2026.12.27 - 2026-12-27
 

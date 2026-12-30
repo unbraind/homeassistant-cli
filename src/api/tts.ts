@@ -34,6 +34,7 @@ export class TtsApiClient extends HomeAssistantClient {
     }
   }
 
+  /** Render a message and return the address of the sound file. */
   async getTtsUrl(
     engineId: string,
     message: string,
@@ -42,18 +43,18 @@ export class TtsApiClient extends HomeAssistantClient {
       options?: Record<string, unknown>;
     }
   ): Promise<string> {
-    const body: Record<string, unknown> = { message };
+    const body: Record<string, unknown> = { engine_id: engineId, message };
     if (options?.language) body["language"] = options.language;
     if (options?.options) body["options"] = options.options;
-    
-    const result = await this.request<{ url: string; path: string }>(
-      "POST",
-      `/tts_get_url/${engineId}`,
-      body
-    );
+
+    const result = await this.request<{ url: string; path: string }>("POST", "/tts_get_url", body);
     return result.url;
   }
 
+  /**
+   * Speak through a media player. The service `tts.speak` targets the engine and takes the player as data. Without an
+   * engine the first one that knows the language is used, and the chosen one is returned.
+   */
   async speak(
     mediaPlayerEntityId: string,
     message: string,
@@ -62,14 +63,27 @@ export class TtsApiClient extends HomeAssistantClient {
       language?: string;
       cache?: boolean;
     }
-  ): Promise<void> {
+  ): Promise<string> {
+    const engineId = options?.engineId ?? await this.defaultEngine(options?.language);
     const data: Record<string, unknown> = {
-      entity_id: mediaPlayerEntityId,
+      entity_id: engineId,
+      media_player_entity_id: mediaPlayerEntityId,
       message,
     };
+    if (options?.language) data["language"] = options.language;
     if (options?.cache !== undefined) data["cache"] = options.cache;
-    
+
     await this.callService("tts", "speak", data);
+    return engineId;
+  }
+
+  /** Pick the first engine entity that is not deprecated and knows the language, if one is asked for. */
+  private async defaultEngine(language: string | undefined): Promise<string> {
+    const base = language?.toLowerCase().split(/[-_]/)[0];
+    const engine = (await this.getTtsEngines()).find((candidate) => candidate.engine_id.startsWith("tts.") && !candidate.deprecated
+      && (base === undefined || candidate.supported_languages?.some((known) => known.toLowerCase().split(/[-_]/)[0] === base)));
+    if (!engine) throw new Error(`No text-to-speech engine${language ? ` for the language ${language}` : ""} found. List them with: hassio tts --engines`);
+    return engine.engine_id;
   }
 
   async clearTtsCache(): Promise<void> {

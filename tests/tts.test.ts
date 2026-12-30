@@ -74,6 +74,8 @@ describe("TtsApiClient", () => {
       );
       const result = await client.getTtsUrl("tts.cloud", "Hello world");
       expect(result).toBe("http://localhost:8123/tts/test.mp3");
+      expect(String(mockRequest.mock.calls[0]?.[0])).toMatch(/\/api\/tts_get_url$/);
+      expect(JSON.parse((mockRequest.mock.calls[0]?.[1] as { body: string }).body)).toEqual({ engine_id: "tts.cloud", message: "Hello world" });
     });
 
     it("passes language and engine options", async () => {
@@ -85,21 +87,36 @@ describe("TtsApiClient", () => {
   });
 
   describe("speak", () => {
-    it("should call tts.speak service", async () => {
-      mockRequest.mockResolvedValueOnce(
-        mockResponse({ context: { id: "123" } })
-      );
-      await client.speak("media_player.living_room", "Hello");
-      const callOptions = mockRequest.mock.calls[0]?.[1] as { body?: string };
-      const callBody = callOptions?.body ? JSON.parse(callOptions.body) : {};
-      expect(callBody.entity_id).toBe("media_player.living_room");
-      expect(callBody.message).toBe("Hello");
+    const providers = [
+      { engine_id: "old_engine", supported_languages: ["de"] },
+      { engine_id: "tts.old", supported_languages: ["de"], deprecated: true },
+      { engine_id: "tts.english", supported_languages: ["en-US"] },
+      { engine_id: "tts.german", supported_languages: ["de-AT", "de-DE"] },
+    ];
+    /** Read the body of the service call. */
+    const sent = () => JSON.parse((mockRequest.mock.calls[0]?.[1] as { body: string }).body) as Record<string, unknown>;
+
+    it("targets the engine and names the player as data", async () => {
+      mockRequest.mockResolvedValueOnce(mockResponse([]));
+      expect(await client.speak("media_player.living_room", "Hello", { engineId: "tts.cloud", language: "en", cache: true })).toBe("tts.cloud");
+      expect(String(mockRequest.mock.calls[0]?.[0])).toMatch(/\/api\/services\/tts\/speak$/);
+      expect(sent()).toEqual({ entity_id: "tts.cloud", media_player_entity_id: "media_player.living_room", message: "Hello", language: "en", cache: true });
+      expect(mockCall).not.toHaveBeenCalled();
     });
 
-    it("preserves an explicit false cache option", async () => {
-      mockRequest.mockResolvedValueOnce(mockResponse({ context: { id: "123" } }));
-      await client.speak("media_player.living_room", "Hello", { cache: false });
-      expect(mockRequest.mock.calls[0]?.[1]?.body).toContain('"cache":false');
+    it.each([[undefined, "tts.english"], ["de", "tts.german"], ["de-CH", "tts.german"]])("without an engine and with language %s it takes %s", async (language, engine) => {
+      mockCall.mockResolvedValueOnce({ providers });
+      mockRequest.mockResolvedValueOnce(mockResponse([]));
+      expect(await client.speak("media_player.kitchen", "Hallo", language ? { language } : undefined)).toBe(engine);
+      expect(sent()["entity_id"]).toBe(engine);
+    });
+
+    it("says so when no engine fits", async () => {
+      mockCall.mockResolvedValueOnce({ providers });
+      await expect(client.speak("media_player.kitchen", "Bonjour", { language: "fr" })).rejects.toThrow("for the language fr found");
+      mockCall.mockResolvedValueOnce({ providers: [] });
+      await expect(client.speak("media_player.kitchen", "Hello")).rejects.toThrow("No text-to-speech engine found");
+      expect(mockRequest).not.toHaveBeenCalled();
     });
   });
 

@@ -19,7 +19,8 @@ Scheduled runs always use the production push path. Manual dispatch defaults to 
 The release environment must define:
 
 - `RELEASE_PAT`: a maintainer token with `contents:write` and permission to bypass the protected `master` branch for the checked release commit/tag push. The workflow does not persist this token in checkout; the script scopes it to the push command.
-- `NPM_TOKEN`: a fallback read-write npm token for the public `@unbrained/homeassistant-cli` package. Publication uses npm trusted publishing first: npm exchanges the job's GitHub OIDC token for a short-lived registry credential when the package lists this repository's `publish.yml` as a trusted publisher, and uses the stored token only when that exchange fails.
+
+Publication needs no npm token. The package lists this repository's `publish.yml` with the environment `release` as its npm trusted publisher, so npm exchanges the GitHub OIDC token of the job for a short-lived registry credential.
 
 A failed scheduled run opens or updates `Auto Release blocked: scheduled run failed` with the run URL.
 

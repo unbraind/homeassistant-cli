@@ -1,0 +1,20 @@
+id: hac-audit-1230
+title: Two advisories block the release
+description: "bun audit fails for minimatch before 11.0.25 and tar up to 8.2.0, so release v2026.12.27 cannot be published."
+type: Issue
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-30T09:00:22.498Z"
+updated_at: "2026-12-30T13:38:09.318Z"
+closed_at: "2026-12-30T13:38:09.293Z"
+completed_at: "2026-12-30T13:38:09.293Z"
+author: claude-orchestrator
+acceptance_criteria: bun audit finds nothing
+resolution: "pm-cli 2026.12.30 bundles tar 8.2.3, and minimatch is overridden"
+expected_result: No advisory
+actual_result: The bundled copy is 8.2.3 and bun audit reports no vulnerability
+comments[1]{created_at,author,text}:
+  "2026-12-30T09:09:27.370Z",claude-orchestrator,"Correction: an override for tar does not reach the copy bundled inside @unbrained/pm-cli. The lockfile then named 8.2.3 while 8.1.9 was installed, so the audit was green for the wrong reason. The override is removed; the minimatch override is real (11.0.31 installed). Waiting for a pm-cli release after 2026.12.29, which bundles tar 8.2.3 (pm-cli#1941)."
+close_reason: bun audit finds nothing
+body: ""

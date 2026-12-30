@@ -100,8 +100,6 @@ jobs:
           else
             npm publish --access public --provenance
           fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
       - name: Verify npm, npx, Bun, and bunx consumption
         if: env.RELEASE_DRY_RUN != 'true'
