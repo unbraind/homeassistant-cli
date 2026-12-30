@@ -1,0 +1,24 @@
+id: hac-empty-error
+title: An unreachable localhost prints an empty error message
+description: "Node reports a host with two addresses as an AggregateError without a message, Bun hands over an event. GitHub issue 133."
+type: Issue
+status: closed
+priority: 2
+tags[1]: "gh:unbraind/homeassistant-cli#133"
+created_at: "2026-12-30T09:26:58.041Z"
+updated_at: "2026-12-30T09:28:19.005Z"
+closed_at: "2026-12-30T09:28:18.935Z"
+completed_at: "2026-12-30T09:28:18.935Z"
+author: claude-orchestrator
+acceptance_criteria: The error names the address and the reason
+resolution: "describeError reads grouped errors, events and codes, and is used by the REST client, the WebSocket handshake and the CLI"
+expected_result: The error names the address and the reason
+actual_result: "With a localhost that resolves to two addresses, REST and WebSocket commands name the address; before the fix both printed an empty message"
+files[5]{path,scope}:
+  src/api/base.ts,project
+  src/api/websocket-handshake.ts,project
+  src/cli.ts,project
+  src/utils/describe-error.ts,project
+  tests/describe-error.test.ts,project
+close_reason: Reproduced and fixed
+body: ""
