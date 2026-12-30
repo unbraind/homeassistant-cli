@@ -32,12 +32,8 @@ export function createTtsCommand(): Command {
     const client = new TtsApiClient(config);
 
     if (options.engines || options.listEngines) {
-      try {
-        const engines = await client.getTtsEngines();
-        console.log(formatOutput({ tts_engines: engines }, format));
-      } catch {
-        console.log(formatOutput({ tts_engines: [], message: "No TTS engines available" }, format));
-      }
+      const engines = await client.getTtsEngines();
+      console.log(formatOutput({ tts_engines: engines }, format));
       return;
     }
 

@@ -13,6 +13,15 @@ vi.mock("undici", () => ({
   request: vi.fn(),
 }));
 
+const mockCall = vi.fn();
+const mockClose = vi.fn();
+
+vi.mock("../src/api/websocket.js", () => ({
+  HomeAssistantWebSocketClient: vi.fn().mockImplementation(function () {
+    return { call: mockCall, close: mockClose };
+  }),
+}));
+
 import { request } from "undici";
 
 const mockRequest = request as ReturnType<typeof vi.fn>;
@@ -29,6 +38,8 @@ describe("TtsApiClient", () => {
       readOnly: false,
     });
     mockRequest.mockReset();
+    mockCall.mockReset();
+    mockClose.mockReset().mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -36,13 +47,23 @@ describe("TtsApiClient", () => {
   });
 
   describe("getTtsEngines", () => {
-    it("should return TTS engines", async () => {
-      mockRequest.mockResolvedValueOnce(
-        mockResponse([{ engine_id: "tts.cloud", name: "Cloud TTS", supported_languages: ["en"] }])
-      );
-      const result = await client.getTtsEngines();
-      expect(result).toHaveLength(1);
-      expect(result[0]?.engine_id).toBe("tts.cloud");
+    it("lists entity engines and legacy providers through the WebSocket API", async () => {
+      const providers = [
+        { engine_id: "tts.cloud", supported_languages: ["en"] },
+        { engine_id: "example_legacy", name: "Example Legacy", supported_languages: ["de"], deprecated: true },
+      ];
+      mockCall.mockResolvedValueOnce({ providers });
+      await expect(client.getTtsEngines()).resolves.toEqual(providers);
+      expect(mockCall.mock.calls).toEqual([["tts/engine/list"]]);
+      expect(mockClose).toHaveBeenCalledTimes(1);
+      expect(mockRequest).not.toHaveBeenCalled();
+    });
+
+    it("passes a failed request on and closes the connection", async () => {
+      const failure = new Error("WebSocket authentication failed");
+      mockCall.mockRejectedValueOnce(failure);
+      await expect(client.getTtsEngines()).rejects.toBe(failure);
+      expect(mockClose).toHaveBeenCalledTimes(1);
     });
   });
 

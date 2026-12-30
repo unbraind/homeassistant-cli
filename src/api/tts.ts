@@ -3,20 +3,35 @@
  */
 import type { Config } from "../types/options.js";
 import { HomeAssistantClient } from "./client.js";
+import { HomeAssistantWebSocketClient } from "./websocket.js";
 
+/** One engine as `tts/engine/list` reports it. */
 export interface HaTtsEngine {
   engine_id: string;
-  name: string;
+  /** Only legacy providers have a name; engines that are entities do not. */
+  name?: string;
   supported_languages: string[] | null;
+  /** Set when an entity of the same integration replaces this legacy provider. */
+  deprecated?: boolean;
 }
 
 export class TtsApiClient extends HomeAssistantClient {
+  private readonly config: Config;
+
   constructor(config: Config) {
     super(config);
+    this.config = config;
   }
 
+  /** List the engines through the WebSocket API; Home Assistant has no REST endpoint for them. */
   async getTtsEngines(): Promise<HaTtsEngine[]> {
-    return this.request<HaTtsEngine[]>("GET", "/tts_engines");
+    const websocket = new HomeAssistantWebSocketClient(this.config);
+    try {
+      const { providers } = await websocket.call("tts/engine/list") as { providers: HaTtsEngine[] };
+      return providers;
+    } finally {
+      await websocket.close();
+    }
   }
 
   async getTtsUrl(
