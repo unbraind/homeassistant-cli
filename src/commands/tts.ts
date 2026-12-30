@@ -47,11 +47,12 @@ export function createTtsCommand(): Command {
       const speakOptions: { engineId?: string; language?: string } = {};
       if (options.engine) speakOptions.engineId = options.engine;
       if (options.language) speakOptions.language = options.language;
-      await client.speak(options.player, options.message, speakOptions);
-      console.log(formatOutput({ 
-        success: true, 
+      const engine = await client.speak(options.player, options.message, speakOptions);
+      console.log(formatOutput({
+        success: true,
         message: "TTS message sent",
         player: options.player,
+        engine,
       }, format));
       return;
     }
@@ -75,21 +76,24 @@ export function createSayCommand(): Command {
     .description("Speak text through a media player (shortcut for TTS)")
     .argument("<message>", "Message to speak")
     .requiredOption("-p, --player <entity>", "Media player entity ID")
-    .option("-e, --engine <engine>", "TTS engine ID");
+    .option("-e, --engine <engine>", "TTS engine ID (default: the first one that knows the language)")
+    .option("-l, --language <lang>", "Language code, for example en or de");
 
-  command.action(withExit(async (message: string, options: { player: string; engine?: string }, cmd) => {
+  command.action(withExit(async (message: string, options: { player: string; engine?: string; language?: string }, cmd) => {
     const globalOpts = cmd.optsWithGlobals();
     const { config, format } = resolveCommandOptions(globalOpts);
     const client = new TtsApiClient(config);
 
-    const speakOptions: { engineId?: string } = {};
+    const speakOptions: { engineId?: string; language?: string } = {};
     if (options.engine) speakOptions.engineId = options.engine;
-    await client.speak(options.player, message, speakOptions);
-    
-    console.log(formatOutput({ 
-      success: true, 
+    if (options.language) speakOptions.language = options.language;
+    const engine = await client.speak(options.player, message, speakOptions);
+
+    console.log(formatOutput({
+      success: true,
       message: "Spoken",
       player: options.player,
+      engine,
     }, format));
   }));
 

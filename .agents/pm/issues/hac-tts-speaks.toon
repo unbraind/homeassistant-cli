@@ -1,0 +1,23 @@
+id: hac-tts-speaks
+title: Speech commands send the speaker as the engine
+description: "say and tts -p call tts.speak with the media player as target, tts -m -e posts to an address that does not exist, and tts --engines asks an endpoint that does not exist and hides the error. GitHub issues 127 and 128."
+type: Issue
+status: closed
+priority: 1
+tags[2]: "gh:unbraind/homeassistant-cli#127","gh:unbraind/homeassistant-cli#128"
+created_at: "2026-12-30T09:00:20.461Z"
+updated_at: "2026-12-30T09:00:40.004Z"
+closed_at: "2026-12-30T09:00:39.936Z"
+completed_at: "2026-12-30T09:00:39.936Z"
+author: claude-orchestrator
+acceptance_criteria: "Engines are listed over the WebSocket, errors are visible, speaking names engine and player in the right fields"
+resolution: "WebSocket command tts/engine/list, target engine and media_player_entity_id for tts.speak, engine_id in the body of tts_get_url"
+expected_result: Speech commands work and errors are visible
+actual_result: 22 tests pass; the list of engines comes from a real Home Assistant
+files[4]{path,scope}:
+  src/api/tts.ts,project
+  src/commands/tts.ts,project
+  tests/tts-command.test.ts,project
+  tests/tts.test.ts,project
+close_reason: Checked against a real Home Assistant
+body: ""

@@ -57,6 +57,7 @@ describe("tts command", () => {
   beforeEach(() => {
     mockRequest.mockReset();
     mockCall.mockReset();
+    mockCall.mockResolvedValue({ providers: engines });
     mockClose.mockReset().mockResolvedValue(undefined);
     exitSpy.mockClear();
   });
@@ -167,6 +168,8 @@ describe("tts command", () => {
 describe("say command", () => {
   beforeEach(() => {
     mockRequest.mockReset();
+    mockCall.mockReset().mockResolvedValue({ providers: engines });
+    mockClose.mockReset().mockResolvedValue(undefined);
     exitSpy.mockClear();
   });
 
@@ -187,6 +190,15 @@ describe("say command", () => {
 
     expect(result).toContain("success");
     expect(result).toContain("media_player.kitchen");
+  });
+
+  it("speaks in the asked language and names the engine", async () => {
+    mockRequest.mockResolvedValueOnce(mockResponse([]));
+    const result = await captureLog(() => createSayCommand().parseAsync(["Guten Morgen", "-p", "media_player.kitchen", "-l", "de"], { from: "user" }));
+    expect(result).toContain("\"engine\": \"tts.google_translate\"");
+    expect(JSON.parse((mockRequest.mock.calls[0]?.[1] as { body: string }).body)).toEqual({
+      entity_id: "tts.google_translate", media_player_entity_id: "media_player.kitchen", message: "Guten Morgen", language: "de",
+    });
   });
 
   it("passes engine to say command", async () => {

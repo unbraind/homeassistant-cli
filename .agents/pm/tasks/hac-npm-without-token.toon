@@ -1,0 +1,20 @@
+id: hac-npm-without-token
+title: Publish without an npm token
+description: "npm tokens are disabled for the account, so no version reached npm since 2026.8.10. The owner approved publish.yml as the trusted publisher on 2026-12-30."
+type: Task
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-30T13:38:06.766Z"
+updated_at: "2026-12-30T13:38:08.771Z"
+closed_at: "2026-12-30T13:38:08.750Z"
+completed_at: "2026-12-30T13:38:08.750Z"
+author: claude-orchestrator
+acceptance_criteria: "publish.yml passes no token, and the documentation says how npm knows the job"
+resolution: The publish step relies on npm trusted publishing alone
+expected_result: No stored npm token is needed
+actual_result: publish.yml names no secret for npm; the next release proves the exchange
+files[1]{path,scope}:
+  .github/workflows/publish.yml,project
+close_reason: Token removed from the workflow and the documentation
+body: ""

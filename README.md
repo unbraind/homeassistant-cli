@@ -494,6 +494,7 @@ hassio say "The front door is open" -p media_player.kitchen
 
 # Use specific engine
 hassio say "Welcome home" -p media_player.living_room -e tts.cloud
+hassio say "Willkommen" -p media_player.living_room -l de   # the first engine that knows German
 ```
 
 ### Search
