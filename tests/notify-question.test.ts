@@ -10,13 +10,13 @@ const SENT = { sent: true, service: "notify.mobile_app_phone" };
 
 describe("notify questions", () => {
   let home: FakeHomeAssistant;
+  let url: string;
   const log = vi.spyOn(console, "log");
   const error = vi.spyOn(console, "error");
   const exit = vi.spyOn(process, "exit");
 
-  /** Use the fake server, with a request timeout short enough for a test. */
-  const configure = (url: string, readOnly = false) => vi.mocked(getConfig).mockReturnValue({
-    url, token: "test-token", outputFormat: "json", timeout: 500, readOnly,
+  const configure = (url: string, { timeout = 5000, readOnly = false } = {}) => vi.mocked(getConfig).mockReturnValue({
+    url, token: "test-token", outputFormat: "json", timeout, readOnly,
   });
   const run = (...argv: string[]) => createNotifyCommand().parseAsync(argv, { from: "user" });
   const output = () => log.mock.calls.map(([text]) => JSON.parse(String(text)) as unknown);
@@ -27,7 +27,8 @@ describe("notify questions", () => {
     error.mockReset();
     exit.mockReset().mockImplementation(() => undefined as never);
     home = new FakeHomeAssistant();
-    configure(await home.start());
+    url = await home.start();
+    configure(url);
   });
 
   afterEach(async () => {
@@ -99,6 +100,7 @@ describe("notify questions", () => {
     ["the connection closes", (server: FakeHomeAssistant) => { server.drop(); }, "WebSocket connection closed"],
     ["the connection stops answering", (server: FakeHomeAssistant) => { server.silent = true; }, "timed out for type 'ping'"],
   ])("does not report 'no answer' when %s", async (_case, breakConnection, reason) => {
+    configure(url, { timeout: 1000 }); // How long an unanswered ping takes to fail.
     home.onNotify = (call) => { if (call.data.actions) breakConnection(home); };
     const asked = run(...ASK, "--wait", "1s");
     await expect(asked).rejects.toThrow("Lost the connection to Home Assistant while waiting. An answer may have been missed");
@@ -138,7 +140,7 @@ describe("notify questions", () => {
   });
 
   it("refuses in read-only mode before it connects", async () => {
-    configure("http://127.0.0.1:1", true);
+    configure("http://127.0.0.1:1", { readOnly: true });
     await expect(run(...ASK, "--wait", "20m")).rejects.toThrow("Read-only mode blocked POST /api/services/notify/mobile_app_phone");
   });
 
