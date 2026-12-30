@@ -27,7 +27,8 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    # The checks take a few minutes, and npm may take up to 15 more until it serves the version.
+    timeout-minutes: 40
     environment: release
     env:
       RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}

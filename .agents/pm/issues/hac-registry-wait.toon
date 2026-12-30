@@ -1,0 +1,22 @@
+id: hac-registry-wait
+title: The release check gives up before npm serves the version
+description: "npm accepted 2026.12.30 and processed it for several minutes. The check waited two minutes, failed, and the GitHub release was not created (run 52763689917)."
+type: Issue
+status: closed
+priority: 1
+tags: []
+created_at: "2026-12-30T13:57:37.245Z"
+updated_at: "2026-12-30T13:57:40.209Z"
+closed_at: "2026-12-30T13:57:40.188Z"
+completed_at: "2026-12-30T13:57:40.188Z"
+author: claude-orchestrator
+acceptance_criteria: The check waits up to 15 minutes and says what to do when that is not enough
+resolution: "The check waits up to 15 minutes, asks the registry without the cache, and names the next step; the job has 40 minutes"
+expected_result: A slow registry does not fail the release
+actual_result: "5 tests cover a missing version, a visible version and wrong arguments"
+files[3]{path,scope}:
+  .github/workflows/publish.yml,project
+  scripts/release/verify-published.mjs,project
+  tests/verify-published.test.ts,project
+close_reason: Tested with fake programs
+body: ""

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- The release check gives up before npm serves the version ([hac-registry-wait](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-registry-wait.toon))
+
 ## 2026.12.30 - 2026-12-30
 
 ### Added
