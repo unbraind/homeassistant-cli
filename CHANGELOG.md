@@ -4,6 +4,7 @@
 
 ### Fixed
 
+- Send to notify entities and list what can receive a notification ([hac-notify-entities](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-notify-entities.toon))
 - List TTS engines through the WebSocket API and report failed requests ([hac-github-debed4b1add3-127](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-github-debed4b1add3-127.toon))
 
 ## 2026.12.27 - 2026-12-27
