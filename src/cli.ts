@@ -119,6 +119,7 @@ import { createInspectCommand, createSummaryCommand } from "./commands/inspect.j
 import { attachGlobalFlagsHelp } from "./utils/command-helpers.js";
 import { maybePromptToStarRepo } from "./utils/github-star.js";
 import { describeError } from "./utils/describe-error.js";
+import { giveCommandsTheirOptions, splitGlobalOptions } from "./utils/global-options.js";
 
 /** Build a fresh Commander program for embedding, testing, or CLI execution. */
 export function createProgram(): Command {
@@ -272,28 +273,27 @@ program.addCommand(createRepairsCommand());
 program.addCommand(createRelatedCommand());
 
 attachGlobalFlagsHelp(program);
+giveCommandsTheirOptions(program);
 return program;
 }
 
 /** Resolve the config path before Commander parsing so startup prompts use the same files. */
-export function getConfigPathFromArgv(argv: string[]): string | undefined {
-  for (let i = 0; i < argv.length; i += 1) {
-    const current = argv[i];
-    if (current === "--config" || current === "-c") {
-      return argv[i + 1];
-    }
-    if (current?.startsWith("--config=")) {
-      return current.slice("--config=".length);
-    }
+export function getConfigPathFromArgv(argv: string[], program = createProgram()): string | undefined {
+  const { global } = splitGlobalOptions(program, argv.slice(2));
+  for (const [i, current] of global.entries()) {
+    if (current === "--config" || current === "-c") return global[i + 1];
+    if (current.startsWith("--config=")) return current.slice("--config=".length);
+    if (current.startsWith("-c")) return current.slice("-c".length);
   }
   return undefined;
 }
 
 /** Execute the CLI with an injectable argv vector. */
 export async function runCli(argv: string[] = process.argv): Promise<void> {
-  const configPath = getConfigPathFromArgv(argv);
+  const program = createProgram();
+  const configPath = getConfigPathFromArgv(argv, program);
   await maybePromptToStarRepo(configPath ? { configPath } : undefined);
-  await createProgram().parseAsync(argv);
+  await program.parseAsync(argv);
 }
 
 /** Render an uncaught CLI failure consistently and select the failing exit status. */
