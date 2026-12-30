@@ -99,6 +99,18 @@ Global flags:
   -c, --config <path>      Path to settings file (or HASSIO_CONFIG)
 `;
 
+/** Describe the global flags for one command. A flag that the command uses itself is global only before the command. */
+function globalFlagsHelp(command: Command): string {
+  const taken = new Set(command.options.flatMap(({ short, long }) => [short, long]));
+  return GLOBAL_FLAGS_HELP.split("\n").map((line) => {
+    const short = /^ {2}(-\w), /.exec(line)?.[1];
+    const long = /--[\w-]+/.exec(line)?.[0];
+    if (long && taken.has(long)) return `${line}; before the command`;
+    return short && taken.has(short) ? line.replace(`${short}, `, "    ") : line;
+  }).join("\n");
+}
+
+/** Add the global flags to the help of every command. */
 export function attachGlobalFlagsHelp(program: Command): void {
   const stack: Command[] = [program];
 
@@ -107,7 +119,7 @@ export function attachGlobalFlagsHelp(program: Command): void {
     const command = stack.pop() as Command;
 
     if (command.parent) {
-      command.addHelpText("after", GLOBAL_FLAGS_HELP);
+      command.addHelpText("after", globalFlagsHelp(command));
     }
 
     for (const child of command.commands) {

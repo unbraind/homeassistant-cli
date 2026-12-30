@@ -1,0 +1,23 @@
+id: hac-option-clash
+title: Options after a command are read as global options
+description: "The CLI reads its global options anywhere in the command line. Five documented options of commands share a flag with a global one and never reach the command: notify -t and notifications -t are sent as the access token, notifications -c names a config file and the command only lists, settings set --read-only is refused, update --version prints the version of the CLI. GitHub issue 138."
+type: Issue
+status: closed
+priority: 1
+tags[1]: "gh:unbraind/homeassistant-cli#138"
+created_at: "2026-12-30T11:14:22.329Z"
+updated_at: "2026-12-30T11:16:30.907Z"
+closed_at: "2026-12-30T11:16:30.863Z"
+completed_at: "2026-12-30T11:16:30.863Z"
+author: claude-orchestrator
+acceptance_criteria: An option that a command declares belongs to the command; global options work before and after a command; the help names a shared flag once
+resolution: The CLI separates its global options from the command line before parsing; an option that the command declares stays with the command
+expected_result: Five documented options work
+actual_result: 1522 tests pass with 100 percent coverage; one test walks every shared flag of every command
+files[4]{path,scope}:
+  src/cli.ts,project
+  src/utils/command-helpers.ts,project
+  src/utils/global-options.ts,project
+  tests/global-options.test.ts,project
+close_reason: Checked over the whole command tree
+body: ""

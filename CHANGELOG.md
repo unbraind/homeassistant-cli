@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- Options after a command are read as global options ([hac-option-clash](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-option-clash.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Changed
