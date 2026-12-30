@@ -61,7 +61,7 @@ const SERVICE_DOMAIN_PROBES: ServiceDomainProbe[] = [
     key: "notify",
     endpoint: "/api/services/notify",
     commandGroup: "notify",
-    commands: ["hassio notify <service> -m \"<message>\""],
+    commands: ["hassio notify <service> -m \"<message>\"", "hassio notify <service> -m \"<question>\" --button <label> --reply --wait 20m"],
     domain: "notify",
   },
 ];

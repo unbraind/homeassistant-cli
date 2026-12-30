@@ -214,7 +214,7 @@ All commands support global flags (`--url`, `--token`, `--format`, `--timeout`, 
 | `frontend` | Manage frontend themes |
 | `restart` | Restart Home Assistant |
 | `stop` | Stop Home Assistant |
-| `notify` | Send notifications |
+| `notify` | Send notifications, or ask a question with `--button`/`--reply` and `--wait` for the answer |
 
 ### Config Entry Commands
 

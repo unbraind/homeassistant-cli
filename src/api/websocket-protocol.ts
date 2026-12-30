@@ -18,6 +18,8 @@ export interface PendingCall {
 export interface EventBuffer {
   events: unknown[];
   maxEvents: number;
+  /** Events it refuses are ignored and do not count. */
+  matches?: (event: unknown) => boolean;
   finish: () => void;
 }
 
@@ -62,8 +64,9 @@ export function dispatchWebsocketMessage(
     if (message.type === "event" && typeof message.id === "number") {
       const buffer = eventBuffers.get(message.id);
       if (buffer) {
-        if (buffer.events.length < buffer.maxEvents) {
-          buffer.events.push(message["event"] ?? message);
+        const event = message["event"] ?? message;
+        if (buffer.events.length < buffer.maxEvents && (buffer.matches?.(event) ?? true)) {
+          buffer.events.push(event);
           if (buffer.events.length === buffer.maxEvents) buffer.finish();
         }
         continue;

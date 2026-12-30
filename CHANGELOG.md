@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Added
+
+- Ask a question with a notification and wait for the answer ([hac-notify-ask](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/features/hac-notify-ask.toon))
+
 ### Fixed
 
 - Send to notify entities and list what can receive a notification ([hac-notify-entities](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-notify-entities.toon))

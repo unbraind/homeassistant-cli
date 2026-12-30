@@ -8,6 +8,7 @@ import { HomeAssistantReadOnlyError } from "./errors.js";
 import { websocketProxyAgent } from "./websocket-proxy.js";
 import { waitForWebSocketMessage } from "./websocket-handshake.js";
 import { closeWebSocketResources } from "./websocket-lifecycle.js";
+import { waitOnSubscription, type EventWait } from "./websocket-wait.js";
 import {
   dispatchWebsocketMessage,
   rejectWebsocketCalls,
@@ -268,6 +269,17 @@ export class HomeAssistantWebSocketClient {
       options.maxEvents ?? 10,
       options.waitMs ?? 5000,
     );
+  }
+
+  /** Wait for one matching event. The subscription ends with the connection, so close the client afterwards. */
+  async waitForEvent(wait: EventWait): Promise<unknown> {
+    await this.connect();
+    return waitOnSubscription({
+      socket: this.socket as WebSocket,
+      eventBuffers: this.eventBuffers,
+      nextId: () => this.nextId++,
+      send: (id, type, payload) => this.sendAndWait(id, type, payload),
+    }, wait);
   }
 
   private async collectSubscription(
