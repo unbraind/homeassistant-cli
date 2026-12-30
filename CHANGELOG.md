@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- An unreachable localhost prints an empty error message ([hac-empty-error](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-empty-error.toon))
+- Agent plan recommends a command that does not exist ([hac-plan-commands](https://github.com/unbraind/homeassistant-cli/blob/master/.agents/pm/issues/hac-plan-commands.toon))
+
 ## 2026.12.27 - 2026-12-27
 
 ### Changed

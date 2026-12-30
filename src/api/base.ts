@@ -4,6 +4,7 @@
 import { request } from "undici";
 import { HomeAssistantApiError, HomeAssistantConnectionError, HomeAssistantReadOnlyError, HomeAssistantTimeoutError } from "./errors.js";
 import type { Config } from "../types/options.js";
+import { describeError } from "../utils/describe-error.js";
 
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
@@ -62,7 +63,7 @@ export abstract class BaseClient {
   }
 
   private isConnectionError(error: Error): boolean {
-    return CONNECTION_ERROR_PATTERNS.some(p => error.message.includes(p));
+    return CONNECTION_ERROR_PATTERNS.some(p => describeError(error).includes(p));
   }
 
   private isTimeoutError(error: Error): boolean {
