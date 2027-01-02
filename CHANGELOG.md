@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027.1.2 - 2027-01-02
+
+### Dependencies
+
+- Bump the development-dependencies group across 1 directory with 4 updates ([#142](https://github.com/unbraind/homeassistant-cli/pull/142))
+- Bump https-proxy-agent ([#141](https://github.com/unbraind/homeassistant-cli/pull/141))
+
 ## 2026.12.31 - 2026-12-31
 
 ### Fixed
